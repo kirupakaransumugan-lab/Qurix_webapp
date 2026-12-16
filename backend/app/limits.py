@@ -1,0 +1,53 @@
+"""Keeps one visitor from overloading the server."""
+import time
+from collections import defaultdict, deque
+
+from fastapi import Request
+
+from .validation import UserError
+
+MB = 1024 * 1024
+MAX_FILE = 120 * MB
+
+
+class RateLimit:
+    """Use as Depends(RateLimit(...)). Counts per visitor, in memory, so it resets on restart."""
+
+    def __init__(self, times: int, minutes: int, message: str):
+        self.times, self.seconds, self.message = times, minutes * 60, message
+        self.seen = defaultdict(deque)
+
+    async def __call__(self, request: Request):
+        now = time.monotonic()
+        if len(self.seen) > 10_000:   # forget visitors whose time is up
+            self.seen = defaultdict(deque, {k: v for k, v in self.seen.items() if now - v[-1] < self.seconds})
+        hits = self.seen[request.client.host if request.client else ""]
+        while hits and now - hits[0] >= self.seconds:
+            hits.popleft()
+        if len(hits) >= self.times:
+            raise UserError(self.message, 429)
+        hits.append(now)
+
+
+class BodyLimit:
+    """Stops reading a request once it's too big, even if it lied about its size."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        path = scope["path"]
+        limit = MAX_FILE if path == "/api/quotes/analyze" else 5 * MAX_FILE + MB if path == "/api/quotes" else 50 * 1024
+        got = 0
+
+        async def limited():
+            nonlocal got
+            message = await receive()
+            got += len(message.get("body", b""))
+            if got > limit:
+                raise UserError("That's too large. Files can be 120 MB at most." if limit >= MB else "That request is too large.", 413)
+            return message
+
+        await self.app(scope, limited, send)

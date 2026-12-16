@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-dotenv
+# reads the quote form and its files
+python-multipart
+# MySQL; cryptography is needed for its login
+pymysql
+cryptography
+# 3D models; trimesh needs lxml and networkx to read 3MF files
+trimesh
+numpy
+lxml
+networkx

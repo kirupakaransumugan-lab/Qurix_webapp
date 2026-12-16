@@ -1,0 +1,115 @@
+"""Checks on what customers type. Every message here is shown to them."""
+import re
+import secrets
+from pathlib import PurePath
+
+from fastapi import HTTPException
+
+SERVICES = ("3D Printing", "CNC", "Welding", "Design")
+FILE_TYPES = (".stl", ".obj", ".3mf", ".step", ".stp", ".iges", ".igs", ".dxf", ".dwg", ".pdf", ".jpg", ".jpeg", ".png")
+MAX_LINES = 50
+
+
+class UserError(HTTPException):
+    """A problem the customer can fix."""
+
+    def __init__(self, message: str, status: int = 400):
+        super().__init__(status, message)
+
+
+def text(value, label: str, *, longest: int, shortest: int = 1, required: bool = False) -> str | None:
+    """The trimmed text, or None if it's empty and not required."""
+    t = value.strip() if isinstance(value, str) else ""
+    if not t:
+        if required:
+            raise UserError(f"Please enter {label}.")
+        return None
+    if len(t) < shortest:
+        raise UserError(f"Please check {label}.")
+    if len(t) > longest:
+        raise UserError(f"Please shorten {label} ({longest} characters at most).")
+    return t
+
+
+def phone(value) -> str:
+    t = text(value, "your phone number", longest=20, required=True)
+    if not re.fullmatch(r"\+?[0-9 ()-]+", t) or not 9 <= len(re.sub(r"[^0-9]", "", t)) <= 15:
+        raise UserError("Please check your phone number.")
+    return t
+
+
+def quantity(value) -> int:
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,3}", value):   # forms send numbers as text
+        value = int(value)
+    if type(value) is not int or not 1 <= value <= 999:
+        raise UserError("Quantity must be between 1 and 999.")
+    return value
+
+
+def file_type(name: str | None) -> str | None:
+    ext = PurePath(name or "").suffix.lower()
+    return ext if ext in FILE_TYPES else None
+
+
+LETTERS = "23456789ABCDEFGHJKMNPQRSTVWXYZ"   # no 0/O or 1/I/L: easy to read out on the phone
+
+
+def new_code(prefix: str) -> str:
+    """Random, so nobody can guess another customer's number."""
+    return f"{prefix}-" + "".join(secrets.choice(LETTERS) for _ in range(6))
+
+
+def read_order(body) -> dict:
+    """Prices in the request are ignored on purpose."""
+    body = body if isinstance(body, dict) else {}
+    items, delivery = body.get("items"), body.get("delivery")
+    if not isinstance(items, list) or not items:
+        raise UserError("Your cart is empty.")
+    if len(items) > MAX_LINES:
+        raise UserError(f"An order can have {MAX_LINES} different products at most.")
+    lines = {}
+    for item in items:
+        id_ = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(id_, str) or not id_:
+            raise UserError("Something in your cart isn't right. Please add it again.")
+        if id_ in lines:
+            raise UserError("The same product is in your cart twice.")
+        lines[id_] = quantity(item.get("qty"))
+    if delivery not in ("pickup", "courier"):
+        raise UserError("Please choose pickup or courier.")
+    return {
+        "lines": lines,   # product id -> quantity
+        "delivery": delivery,
+        "name": text(body.get("name"), "your name", shortest=2, longest=100, required=True),
+        "phone": phone(body.get("phone")),
+        "address": text(body.get("address"), "your delivery address", shortest=5, longest=500, required=True) if delivery == "courier" else None,
+        "note": text(body.get("note"), "your note", longest=1000),
+    }
+
+
+def read_quote(fields, file_count: int) -> dict:
+    """`fields` are the form's text fields."""
+    service = fields.get("service")
+    if service not in SERVICES:
+        raise UserError("Please choose a service.")
+    printing = service == "3D Printing"
+    notes = text(fields.get("notes"), "the description", longest=2000)
+    if printing and not file_count:
+        raise UserError("Please add your 3D file.")
+    if not file_count and not notes:
+        raise UserError("Please add a file or describe the job.")
+
+    def option(key):
+        return text(fields.get(key), f"the {key}", longest=40) if printing else None
+
+    return {
+        "service": service,
+        "notes": notes,
+        "name": text(fields.get("name"), "your name", shortest=2, longest=100, required=True),
+        "phone": phone(fields.get("phone")),
+        "quantity": quantity(fields.get("quantity")),
+        "material": option("material"),
+        "colour": option("colour"),
+        "quality": option("quality"),
+        "finishing": fields.get("finishing") == "true" if printing else None,
+    }

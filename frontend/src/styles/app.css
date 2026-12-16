@@ -1,0 +1,154 @@
+/* Additions for the React app. The original design lives in style.css. */
+.page{min-height:80vh;display:grid;align-content:center;justify-items:start;gap:20px;padding-block:140px 80px}
+
+/* ===== Big screens =====
+   Sizes are in rem, so growing the base font scales the whole design together.
+   Nothing changes up to 1600px wide; after that: 1920 -> ~18px, 2560 -> ~23px, 3840 -> 32px.
+   The vh limit stops wide-but-short screens (ultrawides) from getting oversized text. */
+html{font-size:max(100%,min(100% + (100vw - 1600px) * .00714,1.75vh))}
+@media (min-width:1600px){
+  .container{width:min(82rem,100% - 2*var(--pad))}
+}
+
+/* ===== Easier tapping (phones, and tablets of any width) ===== */
+@media (max-width:1024px),(pointer:coarse){
+  .nav__inner{padding-block:12px;gap:8px}
+  .nav__inner .brand,.nav__quick a,.nav__hi{min-height:44px;display:inline-flex;align-items:center}
+  .nav__inner .brand sup{align-self:flex-start;margin-top:12px}
+  .nav__cart,.nav__burger{width:44px;height:44px;flex:none}
+  .badge{top:3px;right:0;font-size:.7rem}
+  .nav__burger{margin-right:-9px}
+  .nav__burger span{left:9px;right:9px}
+  .nav__burger span:first-child{top:16px}
+  .nav__burger span:last-child{top:26px}
+  .menu-open .nav__burger span:first-child,.menu-open .nav__burger span:last-child{top:21px}
+  .mode{min-height:44px;align-items:center}
+  .chip,.btn--sm,.lang button{min-height:44px}
+  .lang button{min-width:48px}
+  .chips .chip,.filters .chip{padding-inline:18px}
+  .sw,.add,.stepper button{width:44px;height:44px}
+  .toggle{min-height:44px}
+  .link-arrow,.hero__friends,.menu__acc,.social a{min-height:44px;display:inline-flex;align-items:center}
+  .footer__grid a:not(.brand):not(.btn){padding:10px 0}
+  .textarea{font-size:16px}                 /* below 16px, iPhones zoom in when you tap the box */
+  .prod__tag{font-size:.75rem}
+}
+
+/* Touch screens keep "hover" stuck on after a tap, so turn those effects off */
+@media (hover:none){
+  .prod:hover,.steps li:hover,.btn:hover{transform:none}
+  .steps li:hover::after{transform:scaleX(0)}
+  .build__list a:hover::before{transform:scaleY(0)}
+  .build__list a:hover span{transform:none}
+  .build__list a:hover em{color:var(--muted)}
+}
+
+/* ===== Phones ===== */
+@media (max-width:760px){
+  .section{padding-block:64px}
+  .nav__hi{font-size:.95rem;white-space:nowrap}
+  /* the menu scrolls if it's taller than the screen */
+  .menu{padding-top:96px;overflow-y:auto;align-content:safe end}
+  .footer__bottom{flex-wrap:wrap;gap:8px 20px}
+}
+@media (max-width:520px){
+  .products{grid-template-columns:1fr 1fr;gap:12px}
+  .prod__b{padding:14px 12px 12px}
+  .prod__b h3{font-size:1rem}
+  .qcard__foot .btn{width:100%;justify-content:center}
+}
+@media (max-width:360px){
+  .hero__mode-row{gap:0;padding:3px}
+  .mode{padding-inline:8px;font-size:.75rem}
+  .mode__bar{left:8px;right:8px}
+  .nav__hi{font-size:.88rem}
+}
+
+/* ===== Phones held sideways ===== */
+@media (max-height:500px) and (orientation:landscape){
+  .hero{min-height:300px}
+  .hero__head{top:64px}
+  .hero__title{font-size:1.5rem;max-width:none}
+  .hero__sub{margin-top:4px;font-size:.85rem}
+  .hero__modes{left:auto;right:var(--pad);bottom:12px;justify-items:end}
+  .hero__mode-cap,.hero__marquee{display:none}
+  .hero__strip{padding-bottom:14px}
+  .menu{align-items:start;align-content:start;grid-template-columns:1.4fr 1fr;padding-top:76px;overflow-y:auto}
+  .menu__links a{font-size:1.9rem;line-height:1.25}
+  .menu__links a small{margin-top:.6em}
+  .menu__side{gap:8px}
+}
+
+/* ===== Short phones (e.g. iPhone SE): keep the headline clear of the 3D word ===== */
+@media (max-width:760px) and (max-height:700px) and (orientation:portrait){
+  .hero__head{top:80px}
+  .hero__title{font-size:1.9rem}
+  .hero__sub{margin-top:10px;font-size:.88rem}
+  .hero__mode-cap{display:none}
+}
+/* Menu links stop with the section label visible below the fixed header */
+@media (max-width:760px){html{scroll-padding-top:28px}}
+
+/* ===== Shop ===== */
+.shop-note{display:grid;justify-items:center;text-align:center;gap:.75rem;padding:clamp(2.5rem,7vw,5rem) 1.25rem;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.shop-note h3{font-size:clamp(1.3rem,2.4vw,1.8rem);font-weight:500;letter-spacing:-.02em}
+.shop-note p{color:var(--muted);max-width:40ch;margin-bottom:.5rem}
+.store__all{margin-top:2rem}
+.prod{display:flex;flex-direction:column}
+.prod__b{flex:1;display:flex;flex-direction:column;overflow-wrap:anywhere}
+/* plain card art: products show their photo, without the placeholder blob */
+.prod__img::before{content:none}
+.prod__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prod--ghost{animation:ghost 1.4s ease-in-out infinite alternate}
+.prod--ghost .prod__b{min-height:7rem}
+@keyframes ghost{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.prod--ghost{animation:none}}
+
+/* ===== Quote form: 3D model check ===== */
+.qcard > *{min-width:0}
+.drop strong{overflow-wrap:anywhere}
+.model{display:grid;gap:.75rem;padding:1rem 1.125rem;border:1px solid var(--line);border-radius:1rem;background:rgba(255,255,255,.03)}
+.model dl{display:flex;flex-wrap:wrap;gap:.75rem 1.75rem}
+.model dt{font-size:.78rem;color:var(--muted)}
+.model dd{font-variant-numeric:tabular-nums}
+.model__warn{font-size:.88rem;color:#ffb4ad}
+
+/* ===== Workshop section background photo ===== */
+.intro{position:relative;isolation:isolate;overflow:hidden;--photo:.5}   /* --photo = photo strength: 0 hidden, 1 full */
+.intro__bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:var(--photo);
+  -webkit-mask-image:linear-gradient(transparent,#000 18%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 78%,transparent)}
+/* darker behind the text on the left, clearer on the right */
+.intro::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.5) 50%,transparent 85%)}
+.intro__text.is-split span{color:rgba(255,255,255,.26)}
+.intro .label,.intro__sign{color:#c4c4cc}
+@media (max-width:760px){
+  .intro{--photo:.42}
+  .intro::after{background:rgba(0,0,0,.4)}
+}
+
+/* ===== FAQ ===== */
+.faq{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(1.875rem,6vw,5.625rem);align-items:start}
+.faq h2{margin-bottom:1.875rem}
+.faq__list{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:1.25rem;padding:1.25rem 0;font-size:1.1rem;font-weight:500;letter-spacing:-.01em;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;font-size:1.6rem;font-weight:400;line-height:1;color:var(--muted);transition:transform .35s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--muted);max-width:56ch;padding-bottom:1.5rem}
+@media (max-width:1000px){.faq{grid-template-columns:1fr}}
+
+/* ===== Top bar and menu links ===== */
+@media (max-width:900px){.nav__quick{display:none}}   /* not enough room: the menu button has every link */
+/* nine links: size them by screen height too, so they all fit */
+@media (min-height:501px),(orientation:portrait){
+  .menu__links a{font-size:clamp(1.7rem,min(7vw,(100vh - 11rem) / 9.8),5.6rem)}
+}
+@media (max-width:760px) and (orientation:portrait){
+  .menu__links a{font-size:2.1rem;min-height:44px;align-items:center}   /* big enough to tap */
+  .menu__links a small{margin-top:0}
+}
+.menu.is-open .menu__links a:nth-child(n+7){transition-delay:.3s}
+
+/* The big footer word overlaps the last footer links: let clicks through */
+.footer__word{pointer-events:none}
