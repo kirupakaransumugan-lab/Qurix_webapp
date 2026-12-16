@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import Nav from "./components/Nav.jsx";
+import AuthPopup from "./components/AuthPopup.jsx";
 import Footer from "./components/Footer.jsx";
 import Progress from "./components/Progress.jsx";
 import Home from "./pages/Home.jsx";
 import Shop from "./pages/Shop.jsx";
+import Account, { Dashboard, Designs, Details, Orders, Project } from "./pages/Account.jsx";
 import Cart from "./pages/Cart.jsx";
 import Placeholder from "./pages/Placeholder.jsx";
 
@@ -32,10 +34,19 @@ export default function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Placeholder title="Checkout" />} />
         <Route path="/track" element={<Placeholder title="Track your order" />} />
-        <Route path="/account" element={<Placeholder title="Account" />} />
+        <Route path="/account" element={<Account />}>
+          <Route index element={<Dashboard />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="orders/:code" element={<Project />} />
+          <Route path="designs" element={<Designs />} />
+          <Route path="details" element={<Details />} />
+        </Route>
+        <Route path="/terms" element={<Placeholder title="Terms of Service" />} />
+        <Route path="/privacy" element={<Placeholder title="Privacy Policy" />} />
         <Route path="*" element={<Placeholder title="Page not found" note="That page doesn't exist." />} />
       </Routes>
       <Footer />
+      <AuthPopup />
       <ScrollToHash />
     </>
   );

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
+import { useAuth } from "../lib/auth.jsx";
 import { useCart } from "../lib/cart.jsx";
 
 // The main words shown in the top bar. "#contact" is the footer, so it works on every page.
@@ -21,9 +22,11 @@ const SOCIAL = [
 
 export default function Nav() {
   const { count } = useCart();
+  const { user, logout, setPopup } = useAuth();
   const { pathname, hash } = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [stuck, setStuck] = useState(false);   // logging out failed
   const [lang, setLang] = useState("en");   // the site isn't translated yet
 
   useEffect(() => {
@@ -41,6 +44,9 @@ export default function Nav() {
   }, [open]);
 
   const close = () => setOpen(false);
+  const ask = (which) => () => { close(); setPopup(which); };   // opens the login or register popup
+  const leave = () => logout().then(() => { setStuck(false); close(); }, () => setStuck(true));
+  const logoutLabel = stuck ? "Log out failed, try again" : "Log out";
   return (
     <>
       <header className={"nav" + (scrolled ? " is-scrolled" : "")} id="nav">
@@ -55,7 +61,17 @@ export default function Nav() {
             <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" /><circle cx="10" cy="20.5" r="1.3" /><circle cx="17" cy="20.5" r="1.3" /></svg>
             <i className="badge">{count}</i>
           </Link>
-          <Link to="/account" className="nav__user" aria-label="Account" onClick={close}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg></Link>
+          {user && pathname.startsWith("/account") ? (
+            <div className="nav__auth"><button type="button" onClick={leave}>{logoutLabel}</button></div>
+          ) : user ? (
+            <Link to="/account" className="nav__user" aria-label="Account" onClick={close}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg></Link>
+          ) : (
+            // invisible until we know whether someone is logged in, so it doesn't flash
+            <div className="nav__auth" style={user === undefined ? { visibility: "hidden" } : undefined}>
+              <button type="button" onClick={ask("login")}>Log in</button>
+              <button type="button" className="nav__join" onClick={ask("register")}>Register</button>
+            </div>
+          )}
           <button className="nav__burger" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="navLinks" onClick={() => setOpen(!open)}><span /><span /></button>
         </div>
       </header>
@@ -71,7 +87,9 @@ export default function Nav() {
               <button key={code} type="button" lang={code} className={lang === code ? "is-active" : undefined} onClick={() => setLang(code)}>{label}</button>
             ))}
           </div>
-          <Link to="/account" className="menu__acc" onClick={close}>Account</Link>
+          {user
+            ? <div className="menu__auth"><Link to="/account" className="btn btn--grad" onClick={close}>Your account</Link><button type="button" className="btn btn--ghost" onClick={leave}>{logoutLabel}</button></div>
+            : <div className="menu__auth"><button type="button" className="btn btn--ghost" onClick={ask("login")}>Log in</button><button type="button" className="btn btn--grad" onClick={ask("register")}>Register</button></div>}
           <ul className="social">
             {SOCIAL.map(([name, url]) => <li key={name}><a href={url} target="_blank" rel="noopener">{name}</a></li>)}
           </ul>

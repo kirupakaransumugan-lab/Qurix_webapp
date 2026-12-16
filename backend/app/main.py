@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from .limits import BodyLimit
-from .routes import orders, products, quotes
+from .routes import account, admin, auth, orders, products, quotes
 
 log = logging.getLogger("uvicorn.error")
 NO_TABLE = 1146
@@ -17,7 +17,7 @@ DB_DOWN = {2003, 2006, 2013, 1040, 1044, 1045, 1049}
 
 app = FastAPI(title="Qurix API")
 app.add_middleware(BodyLimit)
-for module in (products, orders, quotes):
+for module in (products, orders, quotes, auth, account, admin):
     app.include_router(module.router)
 quotes.UPLOADS.mkdir(exist_ok=True)
 

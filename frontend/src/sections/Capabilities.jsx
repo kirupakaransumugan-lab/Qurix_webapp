@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import CapVideo from "../components/CapVideo.jsx";
 
 export default function Capabilities() {
   return (
@@ -11,6 +12,7 @@ export default function Capabilities() {
 
         <article className="cap reveal">
           <div className="cap__media cap__media--weld">
+            <CapVideo src="/media/welding.mp4" />
             <svg className="cap__art" viewBox="0 0 400 260" aria-hidden="true">
               <path className="draw" d="M40 200h320M60 200v-70h120v70M180 130l90-50 70 30v90"/>
               <path className="draw" d="M240 60l-40 60M236 56l12 8"/>
@@ -34,6 +36,7 @@ export default function Capabilities() {
 
         <article className="cap cap--flip reveal">
           <div className="cap__media cap__media--cnc">
+            <CapVideo src="/media/cnc.mp4" />
             <svg className="cap__art" viewBox="0 0 400 260" aria-hidden="true">
               <path className="draw" d="M40 210h320M70 210v-30h260v30"/>
               <path className="draw" d="M190 30h20v70h-20zM196 100h8v40h-8z"/>
@@ -57,6 +60,7 @@ export default function Capabilities() {
 
         <article className="cap reveal">
           <div className="cap__media cap__media--print">
+            <CapVideo src="/media/printing.mp4" />
             <svg className="cap__art" viewBox="0 0 400 260" aria-hidden="true">
               <path className="draw" d="M60 220h280M80 220V40h240v180M80 60h240"/>
               <path className="draw" d="M180 60v30h40V60M192 90l8 14 8-14"/>

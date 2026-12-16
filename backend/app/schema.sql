@@ -17,9 +17,20 @@ CREATE TABLE IF NOT EXISTS products (
   CHECK (price IS NULL OR price > 0)
 ) CHARACTER SET utf8mb4;
 
+CREATE TABLE IF NOT EXISTS users (
+  id                INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name              VARCHAR(100) NOT NULL,
+  email             VARCHAR(254) NOT NULL UNIQUE,              -- always lower case
+  password_hash     VARCHAR(255) NOT NULL,
+  role              ENUM('user','admin') NOT NULL DEFAULT 'user',
+  terms_accepted_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4;
+
 CREATE TABLE IF NOT EXISTS orders (
   id            INT           NOT NULL AUTO_INCREMENT PRIMARY KEY,
   code          CHAR(9)       NOT NULL UNIQUE,            -- what the customer sees, e.g. QO-7K3M9P
+  user_id       INT           NULL,                       -- the account it was sent from; empty if not logged in
   customer_name VARCHAR(100)  NOT NULL,
   phone         VARCHAR(20)   NOT NULL,
   delivery      ENUM('pickup','courier') NOT NULL,
@@ -27,7 +38,8 @@ CREATE TABLE IF NOT EXISTS orders (
   note          VARCHAR(1000) NULL,
   subtotal      DECIMAL(12,2) NOT NULL,                   -- before delivery and discount
   status        ENUM('new','confirmed','in_production','ready','delivered','cancelled') NOT NULL DEFAULT 'new',
-  created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) CHARACTER SET utf8mb4;
 
 -- Name and price are copied here, so changing a product never changes an old order
@@ -44,6 +56,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE TABLE IF NOT EXISTS quotes (
   id            INT           NOT NULL AUTO_INCREMENT PRIMARY KEY,
   code          CHAR(9)       NOT NULL UNIQUE,            -- e.g. QR-4T8WXN
+  user_id       INT           NULL,                       -- the account it was sent from; empty if not logged in
   customer_name VARCHAR(100)  NOT NULL,
   phone         VARCHAR(20)   NOT NULL,
   service       VARCHAR(40)   NOT NULL,
@@ -53,8 +66,9 @@ CREATE TABLE IF NOT EXISTS quotes (
   quality       VARCHAR(40)   NULL,
   finishing     BOOLEAN       NULL,
   notes         VARCHAR(2000) NULL,
-  status        ENUM('new','quoted','accepted','declined') NOT NULL DEFAULT 'new',
-  created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+  status        ENUM('new','quoted','accepted','declined','in_production','ready','completed') NOT NULL DEFAULT 'new',
+  created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) CHARACTER SET utf8mb4;
 
 -- The files themselves are in backend/uploads/, under stored_name
@@ -65,4 +79,12 @@ CREATE TABLE IF NOT EXISTS quote_files (
   stored_name   VARCHAR(80)  NOT NULL,
   size_bytes    BIGINT UNSIGNED NOT NULL,
   FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
+
+-- Who is logged in. Only a hash of each token is kept, so a copy of this table can't be used to log in
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash CHAR(64)  NOT NULL PRIMARY KEY,
+  user_id    INT       NOT NULL,
+  expires_at DATETIME  NOT NULL,                               -- UTC
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4;

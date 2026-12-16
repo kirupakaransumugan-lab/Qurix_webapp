@@ -5,12 +5,20 @@
 /* ===== Top bar ===== */
 .nav__tag{display:none;margin-right:auto;padding-left:1.25rem;border-left:1px solid var(--line2);font-size:.72rem;line-height:1.5;letter-spacing:.06em;text-transform:uppercase}
 .nav__tag span{display:block;color:var(--muted);letter-spacing:.14em}
-@media (min-width:1200px){.nav__tag{display:block}.nav__inner .brand{margin-right:0}}
+@media (min-width:1360px){.nav__tag{display:block}.nav__inner .brand{margin-right:0}}
 .nav__quick a[aria-current]::after{transform:none;height:2px;bottom:-4px;background:var(--red)}
 .nav__hi{display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap}
 .nav__hi svg{color:var(--red)}
 .nav__user{font-size:1.4rem;display:grid;place-items:center}
-@media (max-width:900px){.nav__user{display:none}}
+.nav__quick a,.nav__tag{white-space:nowrap}
+.nav__auth{display:flex;align-items:center;gap:1.125rem;white-space:nowrap}
+.nav__auth button{display:inline-flex;align-items:center;min-height:2.5rem}
+.nav__auth button:hover{color:#ff8a82}
+.nav__auth .nav__join{padding:0 1.125rem;border-radius:99rem;background:var(--buy);font-weight:500;transition:background .25s}
+.nav__auth .nav__join:hover{background:var(--buy2);color:#fff}
+.menu__auth{display:flex;flex-wrap:wrap;gap:.75rem}
+@media (max-width:1100px){.nav__auth .nav__join{display:none}}   /* tight: the login popup links to register */
+@media (max-width:900px){.nav__user,.nav__auth{display:none}}    /* phones: both are in the menu */
 
 /* ===== Banner ===== */
 .shop{background:#0b0c0f}

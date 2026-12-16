@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import ContactFields from "../components/ContactFields.jsx";
 import Stepper from "../components/Stepper.jsx";
 import { post } from "../lib/api.js";
+import { useAuth } from "../lib/auth.jsx";
 import { useCart } from "../lib/cart.jsx";
 import { useProducts } from "../lib/useProducts.js";
 import { whatsappLink } from "../lib/contact.js";
@@ -12,6 +13,7 @@ const canOrder = (p) => Boolean(p) && typeof p.price === "number" && p.inStock !
 
 // `order` is the server's answer, so the code, names and prices are the saved ones
 function OrderPlaced({ order }) {
+  const { user } = useAuth();
   const message = [
     `Hello Qurix, I placed order ${order.code}:`,
     ...order.lines.map((l) => `- ${l.qty} × ${l.name} (${money(l.price * l.qty)})`),
@@ -25,6 +27,7 @@ function OrderPlaced({ order }) {
       </div>
       <p className="muted">Last step: send it to us on WhatsApp, and we'll confirm delivery, discount and payment.</p>
       <a className="buy buy--big" href={whatsappLink(message)} target="_blank" rel="noopener">Send order on WhatsApp</a>
+      {user && <Link to="/account" className="link-arrow">Follow it in your account</Link>}
       <Link to="/shop" className="link-arrow">Continue shopping</Link>
     </main>
   );

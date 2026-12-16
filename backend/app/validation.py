@@ -38,6 +38,22 @@ def phone(value) -> str:
     return t
 
 
+def email(value) -> str:
+    t = text(value, "your email address", longest=254, required=True).lower()
+    if not re.fullmatch(r"[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;.]+", t):
+        raise UserError("Please check your email address.")
+    return t
+
+
+def new_password(value) -> str:
+    """Kept exactly as typed: spaces count too."""
+    if not isinstance(value, str) or len(value) < 8:
+        raise UserError("Your password needs at least 8 characters.")
+    if len(value) > 128:
+        raise UserError("Your password can have 128 characters at most.")
+    return value
+
+
 def quantity(value) -> int:
     if isinstance(value, str) and re.fullmatch(r"[0-9]{1,3}", value):   # forms send numbers as text
         value = int(value)

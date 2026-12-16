@@ -1,17 +1,23 @@
-// Sends JSON, or a FormData with files. Returns the answer, or throws an Error whose message can be shown.
-export async function post(url, body) {
-  const isForm = body instanceof FormData;
+// Returns the server's answer, or throws an Error whose message can be shown.
+async function request(url, options) {
   let res;
   try {
-    res = await fetch(url, {
-      method: "POST",
-      headers: isForm ? undefined : { "content-type": "application/json" },
-      body: isForm ? body : JSON.stringify(body),
-    });
+    res = await fetch(url, options);
   } catch {
     throw new Error("We couldn't reach the shop. Check your connection and try again.");
   }
   const answer = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(answer.error ?? "Something went wrong. Please try again, or message us on WhatsApp.");
+  if (!res.ok) {
+    const error = new Error(answer.error ?? "Something went wrong. Please try again, or message us on WhatsApp.");
+    throw Object.assign(error, { status: res.status });
+  }
   return answer;
+}
+
+export const get = (url) => request(url);
+
+// Sends JSON, or a FormData with files
+export function post(url, body) {
+  if (body instanceof FormData) return request(url, { method: "POST", body });
+  return request(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 }

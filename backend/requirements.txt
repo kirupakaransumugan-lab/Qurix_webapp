@@ -6,6 +6,8 @@ python-multipart
 # MySQL; cryptography is needed for its login
 pymysql
 cryptography
+# password hashing
+argon2-cffi
 # 3D models; trimesh needs lxml and networkx to read 3MF files
 trimesh
 numpy

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import ContactFields from "../components/ContactFields.jsx";
 import Stepper from "../components/Stepper.jsx";
 import { post } from "../lib/api.js";
+import { useAuth } from "../lib/auth.jsx";
 import { whatsappLink } from "../lib/contact.js";
 import { isModel, useModelCheck } from "../lib/useModelCheck.js";
 
@@ -43,6 +44,7 @@ function ModelReport({ model }) {
 }
 
 export default function Quote() {
+  const { user } = useAuth();
   const [params] = useSearchParams();
   const asked = params.get("service");            // set by links like "Quote a welding job"
   const [service, setService] = useState("3D Printing");
@@ -113,6 +115,7 @@ export default function Quote() {
               <h3>Thank you, we have your request.</h3>
               <p>Your quote number is <b>{sent}</b>. Our team will reply within 24 hours.</p>
               <a className="buy buy--big" href={whatsappLink(`Hello Qurix, I sent quote request ${sent} for ${service}.`)} target="_blank" rel="noopener">Tell us on WhatsApp</a>
+              {user && <Link to="/account" className="link-arrow">Follow it in your account</Link>}
               <button type="button" className="link-arrow" onClick={() => setSent(null)}>Send another request</button>
             </div>
           ) : (<>

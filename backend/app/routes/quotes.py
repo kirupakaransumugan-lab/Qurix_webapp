@@ -12,6 +12,7 @@ from ..analyze import FILE_TYPES as MODEL_TYPES, BadModel, analyze
 from ..db import connect
 from ..limits import MAX_FILE, RateLimit
 from ..validation import UserError, file_type, new_code, read_quote
+from .auth import find_user
 
 router = APIRouter()
 UPLOADS = Path(__file__).parents[2] / "uploads"
@@ -40,7 +41,7 @@ async def analyze_model(request: Request, type: str = ""):
             raise UserError(str(err), 422)
 
 
-def save_quote(q: dict, files: list[UploadFile]) -> str:
+def save_quote(q: dict, files: list[UploadFile], user: dict | None) -> str:
     code = new_code("QR")
     saved = []
     try:
@@ -52,9 +53,9 @@ def save_quote(q: dict, files: list[UploadFile]) -> str:
                 shutil.copyfileobj(f.file, out)
         with connect() as cur:
             cur.execute(
-                "INSERT INTO quotes (code, customer_name, phone, service, quantity, material, colour, quality, finishing, notes)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                [code, q["name"], q["phone"], q["service"], q["quantity"], q["material"], q["colour"], q["quality"], q["finishing"], q["notes"]])
+                "INSERT INTO quotes (code, user_id, customer_name, phone, service, quantity, material, colour, quality, finishing, notes)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                [code, user["id"] if user else None, q["name"], q["phone"], q["service"], q["quantity"], q["material"], q["colour"], q["quality"], q["finishing"], q["notes"]])
             quote_id = cur.lastrowid
             for f, path in zip(files, saved):
                 cur.execute("INSERT INTO quote_files (quote_id, original_name, stored_name, size_bytes) VALUES (%s, %s, %s, %s)",
@@ -67,8 +68,8 @@ def save_quote(q: dict, files: list[UploadFile]) -> str:
 
 
 @router.post("/api/quotes", status_code=201, dependencies=[Depends(send_limit)])
-async def create_quote(request: Request):
-    """A form with the fields in validation.read_quote and up to 5 "files"."""
+async def create_quote(request: Request, user: dict | None = Depends(find_user)):
+    """A form with the fields in validation.read_quote and up to 5 "files". Logging in is optional."""
     async with request.form(max_files=5, max_fields=20) as form:
         files = [f for f in form.getlist("files") if isinstance(f, UploadFile)]
         if any(not file_type(f.filename) for f in files):
@@ -76,4 +77,4 @@ async def create_quote(request: Request):
         if any(f.size > MAX_FILE for f in files):
             raise UserError("A file is over 120 MB.", 413)
         quote = read_quote(form, len(files))
-        return {"code": await run_in_threadpool(save_quote, quote, files)}
+        return {"code": await run_in_threadpool(save_quote, quote, files, user)}

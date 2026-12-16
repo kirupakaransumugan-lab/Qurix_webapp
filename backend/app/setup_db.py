@@ -1,4 +1,4 @@
-"""python -m app.setup_db - creates missing tables, and adds the starter products if the shop is empty."""
+"""python -m app.setup_db - creates missing tables and columns, and adds the starter products if the shop is empty."""
 import re
 from pathlib import Path
 
@@ -7,6 +7,24 @@ from .starter_products import PRODUCTS
 
 COLUMNS = ("id", "name", "category", "description", "price", "inStock", "badge", "imageUrl", "rating", "reviews")
 
+# Changes for databases made before these were in schema.sql: (table, column, what its type must contain, change)
+UPGRADES = [
+    *((t, "user_id", "int", f"ALTER TABLE {t} ADD COLUMN user_id INT NULL AFTER code,"
+       " ADD FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL") for t in ("orders", "quotes")),
+    ("quotes", "status", "completed", "ALTER TABLE quotes MODIFY status"
+     " ENUM('new','quoted','accepted','declined','in_production','ready','completed') NOT NULL DEFAULT 'new'"),
+]
+
+
+def upgrade(cur):
+    for table, column, needed, change in UPGRADES:
+        cur.execute("SELECT COLUMN_TYPE AS type FROM information_schema.COLUMNS"
+                    " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s", [table, column])
+        found = cur.fetchone()
+        if not found or needed not in found["type"]:
+            cur.execute(change)
+            print(f"Updated {table}.{column}.")
+
 
 def main():
     sql = re.sub(r"--.*", "", (Path(__file__).parent / "schema.sql").read_text("utf8"))
@@ -14,6 +32,7 @@ def main():
         cur.execute("SET sql_notes = 0")   # no warnings about tables that already exist
         for statement in filter(str.strip, sql.split(";")):
             cur.execute(statement)
+        upgrade(cur)
         print("Tables are ready.")
         cur.execute("SELECT COUNT(*) AS n FROM products")
         n = cur.fetchone()["n"]
