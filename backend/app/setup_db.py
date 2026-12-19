@@ -4,6 +4,7 @@ from pathlib import Path
 
 from .db import connect
 from .starter_products import PRODUCTS
+from .validation import SERVICES
 
 COLUMNS = ("id", "name", "category", "description", "price", "inStock", "badge", "imageUrl", "rating", "reviews")
 
@@ -13,6 +14,9 @@ UPGRADES = [
        " ADD FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL") for t in ("orders", "quotes")),
     ("quotes", "status", "completed", "ALTER TABLE quotes MODIFY status"
      " ENUM('new','quoted','accepted','declined','in_production','ready','completed') NOT NULL DEFAULT 'new'"),
+    ("quotes", "price", "decimal", "ALTER TABLE quotes ADD COLUMN price DECIMAL(12,2) NULL AFTER notes"),
+    ("products", "offer_price", "decimal", "ALTER TABLE products ADD COLUMN offer_price DECIMAL(10,2) NULL AFTER price"),
+    ("products", "offer_ends", "date", "ALTER TABLE products ADD COLUMN offer_ends DATE NULL AFTER offer_price"),
 ]
 
 
@@ -33,6 +37,7 @@ def main():
         for statement in filter(str.strip, sql.split(";")):
             cur.execute(statement)
         upgrade(cur)
+        cur.executemany("INSERT IGNORE INTO services (name) VALUES (%s)", [[s] for s in SERVICES])
         print("Tables are ready.")
         cur.execute("SELECT COUNT(*) AS n FROM products")
         n = cur.fetchone()["n"]

@@ -1,13 +1,25 @@
 import { Link } from "react-router";
 import CapVideo from "../components/CapVideo.jsx";
+import { whatsappLink } from "../lib/contact.js";
+import { useLang } from "../lib/lang.jsx";
+
+const List = ({ items }) => <ul className="cap__list">{items.map((i) => <li key={i}>{i}</li>)}</ul>;
+const MORE_ICONS = [
+  <><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></>,
+  <><circle cx="12" cy="12" r="8"/><path d="M8 12a4 4 0 0 1 4-4"/></>,
+  <><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></>,
+  <><path d="M3 21V10l5 3V10l5 3V6l8 4v11z"/><path d="M7 17h2M12 17h2M17 17h2"/></>,
+];
 
 export default function Capabilities() {
+  const { t } = useLang();
+  const req = <dd className="tbd">{t("caps.onRequest")}</dd>;
   return (
     <section className="section caps" id="capabilities">
       <div className="container">
         <header className="sec-head sec-head--row reveal">
-          <div><span className="label">(02) — Capabilities</span><h2>Three disciplines.<br/><span className="t-grad">One workshop.</span></h2></div>
-          <p className="sec-head__aside">Metal, machining and additive work under one roof — so a part can be designed, made, joined and finished without leaving the shop.</p>
+          <div><span className="label">{t("caps.label")}</span><h2>{t("caps.h2a")}<br/><span className="t-grad">{t("caps.h2b")}</span></h2></div>
+          <p className="sec-head__aside">{t("caps.aside")}</p>
         </header>
 
         <article className="cap reveal">
@@ -22,15 +34,15 @@ export default function Capabilities() {
             <span className="cap__idx">01</span>
           </div>
           <div className="cap__body">
-            <h3>Welding &amp; Fabrication</h3>
-            <p>Gates, frames, stands, brackets and structures — built new, repaired or modified. Our fabrication side also builds custom machinery for workshops and small industry.</p>
-            <ul className="cap__list"><li>Fabrication from drawings</li><li>Repairs &amp; modifications</li><li>Machinery making</li><li>Wood work &amp; assembly</li></ul>
+            <h3>{t("caps.weld.h3")}</h3>
+            <p>{t("caps.weld.p")}</p>
+            <List items={t("caps.weld.list")} />
             <dl className="spec">
-              <div><dt>Processes</dt><dd className="tbd">On request</dd></div>
-              <div><dt>Materials</dt><dd className="tbd">On request</dd></div>
-              <div><dt>On-site work</dt><dd className="tbd">On request</dd></div>
+              <div><dt>{t("caps.weld.processes")}</dt>{req}</div>
+              <div><dt>{t("caps.materials")}</dt>{req}</div>
+              <div><dt>{t("caps.onSite")}</dt>{req}</div>
             </dl>
-            <Link to="/?service=Welding#quote" className="link-arrow">Quote a welding job</Link>
+            <Link to="/?service=Welding#quote" className="link-arrow">{t("caps.weld.link")}</Link>
           </div>
         </article>
 
@@ -46,15 +58,15 @@ export default function Capabilities() {
             <span className="cap__idx">02</span>
           </div>
           <div className="cap__body">
-            <h3>CNC Machining</h3>
-            <p>Parts cut from your drawing or CAD file — one-off replacements, prototypes and repeat batches, made to the same dimensions every time.</p>
-            <ul className="cap__list"><li>From drawings, DXF or STEP</li><li>Prototypes &amp; one-offs</li><li>Repeat batches</li><li>Replacement parts</li></ul>
+            <h3>{t("caps.cnc.h3")}</h3>
+            <p>{t("caps.cnc.p")}</p>
+            <List items={t("caps.cnc.list")} />
             <dl className="spec">
-              <div><dt>Work area</dt><dd className="tbd">On request</dd></div>
-              <div><dt>Materials</dt><dd className="tbd">On request</dd></div>
-              <div><dt>Files</dt><dd>STEP · IGES · DXF · DWG</dd></div>
+              <div><dt>{t("caps.cnc.area")}</dt>{req}</div>
+              <div><dt>{t("caps.materials")}</dt>{req}</div>
+              <div><dt>{t("caps.cnc.files")}</dt><dd>STEP · IGES · DXF · DWG</dd></div>
             </dl>
-            <Link to="/?service=CNC#quote" className="link-arrow">Quote a CNC part</Link>
+            <Link to="/?service=CNC#quote" className="link-arrow">{t("caps.cnc.link")}</Link>
           </div>
         </article>
 
@@ -69,23 +81,47 @@ export default function Capabilities() {
             <span className="cap__idx">03</span>
           </div>
           <div className="cap__body">
-            <h3>3D Printing</h3>
-            <p>FDM printing around the clock — functional parts, jigs, enclosures and prototypes, finished with sanding, polishing, painting or metal plating.</p>
-            <ul className="cap__list"><li>Functional parts &amp; jigs</li><li>Prototypes &amp; enclosures</li><li>Free sanding &amp; shining</li><li>Metal plating finish</li></ul>
+            <h3>{t("caps.print.h3")}</h3>
+            <p>{t("caps.print.p")}</p>
+            <List items={t("caps.print.list")} />
             <dl className="spec">
-              <div><dt>Build volume</dt><dd>300 × 300 × 400 mm</dd></div>
-              <div><dt>Materials</dt><dd>PLA · PLA+ · ABS+ · PETG · TPU</dd></div>
-              <div><dt>Nozzles</dt><dd>0.2 · 0.4 · 0.8 mm — running 24/7</dd></div>
+              <div><dt>{t("caps.print.volume")}</dt><dd>300 × 300 × 400 mm</dd></div>
+              <div><dt>{t("caps.materials")}</dt><dd>PLA · PLA+ · ABS+ · PETG · TPU</dd></div>
+              <div><dt>{t("caps.print.nozzles")}</dt><dd>{t("caps.print.running")}</dd></div>
             </dl>
-            <Link to="/?service=3D%20Printing#quote" className="link-arrow">Upload a model</Link>
+            <Link to="/?service=3D%20Printing#quote" className="link-arrow">{t("caps.print.link")}</Link>
+          </div>
+        </article>
+
+        <article className="cap cap--flip reveal">
+          <div className="cap__media cap__media--web">
+            <CapVideo src="/media/web-it.mp4" />
+            <svg className="cap__art" viewBox="0 0 400 260" aria-hidden="true">
+              <path className="draw" d="M110 22h180v106H110zM110 44h180"/>
+              <path className="draw" d="M124 33h.01M136 33h.01M148 33h.01M166 29h110v8H166z"/>
+              <path className="draw" d="M150 68l-14 16 14 16M250 68l14 16-14 16M212 62l-24 48"/>
+              <g className="layers"><path d="M160 66h22"/><path d="M160 78h14"/><path d="M218 92h22"/><path d="M218 104h14"/></g>
+              <path className="toolpath" d="M200 128v22M90 150h220M90 150v24M200 150v24M310 150v24"/>
+              <circle className="arc" cx="200" cy="150" r="5"/>
+              <path className="draw" d="M50 174h80v46H50zM160 174h80v46h-80zM270 174h80v46h-80zM62 190h40M172 190h40M282 190h40"/>
+            </svg>
+            <span className="cap__idx">04</span>
+          </div>
+          <div className="cap__body">
+            <h3>{t("caps.web.h3")}</h3>
+            <p>{t("caps.web.p")}</p>
+            <List items={t("caps.web.list")} />
+            <dl className="spec">
+              <div><dt>{t("caps.web.projects")}</dt>{req}</div>
+              <div><dt>{t("caps.web.onSite")}</dt>{req}</div>
+              <div><dt>{t("caps.web.languages")}</dt><dd>English · தமிழ் · සිංහල</dd></div>
+            </dl>
+            <a href={whatsappLink("Hello Qurix, I'd like to talk about a website or IT work.")} target="_blank" rel="noopener" className="link-arrow">{t("caps.web.link")}</a>
           </div>
         </article>
 
         <div className="more" id="services">
-          <article className="more__i reveal"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><h4>CAD &amp; 3D design</h4><p>From a sketch, photo or voice note with sizes to a production-ready model.</p></article>
-          <article className="more__i reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 12a4 4 0 0 1 4-4"/></svg><h4>Plating &amp; finishing</h4><p>Metal plating, smoothing, polishing and painting.</p></article>
-          <article className="more__i reveal"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><h4>Electronics</h4><p>LEDs, sensors and controllers built into machines and products.</p></article>
-          <article className="more__i reveal"><svg viewBox="0 0 24 24"><path d="M3 21V10l5 3V10l5 3V6l8 4v11z"/><path d="M7 17h2M12 17h2M17 17h2"/></svg><h4>Machinery making</h4><p>Custom machines and mechanisms, designed and built in-house.</p></article>
+          {t("caps.more").map(([title, text], i) => <article key={i} className="more__i reveal"><svg viewBox="0 0 24 24">{MORE_ICONS[i]}</svg><h4>{title}</h4><p>{text}</p></article>)}
         </div>
       </div>
     </section>

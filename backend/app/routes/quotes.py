@@ -11,6 +11,7 @@ from starlette.datastructures import UploadFile
 from ..analyze import FILE_TYPES as MODEL_TYPES, BadModel, analyze
 from ..db import connect
 from ..limits import MAX_FILE, RateLimit
+from ..projects import log
 from ..validation import UserError, file_type, new_code, read_quote
 from .auth import find_user
 
@@ -41,7 +42,7 @@ async def analyze_model(request: Request, type: str = ""):
             raise UserError(str(err), 422)
 
 
-def save_quote(q: dict, files: list[UploadFile], user: dict | None) -> str:
+def save_quote(q: dict, files: list[UploadFile], user_id: int | None, price=None, by_admin: bool = False) -> str:
     code = new_code("QR")
     saved = []
     try:
@@ -52,14 +53,20 @@ def save_quote(q: dict, files: list[UploadFile], user: dict | None) -> str:
             with path.open("wb") as out:
                 shutil.copyfileobj(f.file, out)
         with connect() as cur:
+            cur.execute("SELECT active FROM services WHERE name = %s", [q["service"]])
+            service = cur.fetchone()
+            if service and not service["active"] and not by_admin:
+                raise UserError(f"We're not taking new {q['service']} jobs right now. Please ask us on WhatsApp.", 409)
             cur.execute(
-                "INSERT INTO quotes (code, user_id, customer_name, phone, service, quantity, material, colour, quality, finishing, notes)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                [code, user["id"] if user else None, q["name"], q["phone"], q["service"], q["quantity"], q["material"], q["colour"], q["quality"], q["finishing"], q["notes"]])
+                "INSERT INTO quotes (code, user_id, customer_name, phone, service, quantity, material, colour, quality, finishing, notes, price, status)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                [code, user_id, q["name"], q["phone"], q["service"], q["quantity"], q["material"], q["colour"], q["quality"], q["finishing"], q["notes"],
+                 price, "quoted" if price else "new"])
             quote_id = cur.lastrowid
             for f, path in zip(files, saved):
                 cur.execute("INSERT INTO quote_files (quote_id, original_name, stored_name, size_bytes) VALUES (%s, %s, %s, %s)",
                             [quote_id, f.filename[-255:], path.name, path.stat().st_size])
+            log(cur, "quote", f"New quote request {code} from {q['name']}", code)
     except BaseException:
         for path in saved:
             path.unlink(missing_ok=True)   # don't keep files nobody can find
@@ -77,4 +84,12 @@ async def create_quote(request: Request, user: dict | None = Depends(find_user))
         if any(f.size > MAX_FILE for f in files):
             raise UserError("A file is over 120 MB.", 413)
         quote = read_quote(form, len(files))
-        return {"code": await run_in_threadpool(save_quote, quote, files, user)}
+        return {"code": await run_in_threadpool(save_quote, quote, files, user["id"] if user else None)}
+
+
+@router.get("/api/services")
+def open_services():
+    """The services customers can ask for right now."""
+    with connect() as cur:
+        cur.execute("SELECT name FROM services WHERE active")
+        return {"services": [r["name"] for r in cur.fetchall()]}

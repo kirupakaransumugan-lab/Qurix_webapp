@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS products (
   category    VARCHAR(60)   NOT NULL,
   description VARCHAR(255)  NULL,
   price       DECIMAL(10,2) NULL,                         -- LKR; empty shows "Ask for price"
+  offer_price DECIMAL(10,2) NULL,                         -- empty = no offer of its own; always below price
+  offer_ends  DATE          NULL,                         -- last day of that offer; empty = until it's turned off
   in_stock    BOOLEAN       NOT NULL DEFAULT TRUE,
   badge       VARCHAR(20)   NULL,
   image_url   VARCHAR(255)  NULL,
@@ -66,9 +68,47 @@ CREATE TABLE IF NOT EXISTS quotes (
   quality       VARCHAR(40)   NULL,
   finishing     BOOLEAN       NULL,
   notes         VARCHAR(2000) NULL,
+  price         DECIMAL(12,2) NULL,                       -- LKR, set by an admin
   status        ENUM('new','quoted','accepted','declined','in_production','ready','completed') NOT NULL DEFAULT 'new',
   created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) CHARACTER SET utf8mb4;
+
+-- Which services customers can ask for. python -m app.setup_db fills this in
+CREATE TABLE IF NOT EXISTS services (
+  name   VARCHAR(40) NOT NULL PRIMARY KEY,
+  active BOOLEAN     NOT NULL DEFAULT TRUE
+) CHARACTER SET utf8mb4;
+
+-- Customers an admin added by hand. Everyone who orders or registers is in the admin panel anyway
+CREATE TABLE IF NOT EXISTS customers (
+  id         INT           NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name       VARCHAR(100)  NOT NULL,
+  phone      VARCHAR(20)   NOT NULL,
+  email      VARCHAR(254)  NULL,
+  note       VARCHAR(1000) NULL,
+  created_at TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4;
+
+-- % off a whole category (or every product when category is empty) between two dates, e.g. a festive sale
+CREATE TABLE IF NOT EXISTS category_offers (
+  id         INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  label      VARCHAR(60)  NOT NULL,                         -- shown to customers, e.g. "Avurudu offer"
+  category   VARCHAR(60)  NULL,
+  percent    TINYINT UNSIGNED NOT NULL,                     -- 1 to 90
+  starts_on  DATE         NOT NULL,
+  ends_on    DATE         NOT NULL,                         -- the last day it runs, in Sri Lanka time
+  active     BOOLEAN      NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4;
+
+-- What happened, for "Recent activity" in the admin panel
+CREATE TABLE IF NOT EXISTS activity (
+  id         INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  kind       ENUM('order','quote','update','customer') NOT NULL,
+  code       CHAR(9)      NULL,                              -- the order or quote it is about
+  message    VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) CHARACTER SET utf8mb4;
 
 -- The files themselves are in backend/uploads/, under stored_name

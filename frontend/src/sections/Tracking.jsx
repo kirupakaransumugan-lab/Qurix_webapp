@@ -1,15 +1,15 @@
+import { useLang } from "../lib/lang.jsx";
+
+const STATES = ["done", "done", "now", "", "", ""];   // an example order, part way through
+
 export default function Tracking() {
+  const { t } = useLang();
   return (
     <section className="section track">
       <div className="container">
-        <header className="sec-head reveal"><span className="label">(07) — Track every order</span><h2>From file to <span className="t-grad">your door.</span></h2></header>
+        <header className="sec-head reveal"><span className="label">{t("tracking.label")}</span><h2>{t("tracking.h2a")}<span className="t-grad">{t("tracking.h2b")}</span></h2></header>
         <ol className="timeline reveal">
-          <li className="done"><span className="dot"></span><b>Received</b><small>File checked</small></li>
-          <li className="done"><span className="dot"></span><b>Reviewed</b><small>Price confirmed</small></li>
-          <li className="now"><span className="dot"></span><b>In production</b><small>Weld · cut · print</small></li>
-          <li><span className="dot"></span><b>Finishing</b><small>Sand · paint · plate</small></li>
-          <li><span className="dot"></span><b>Ready / Shipped</b><small>Pickup or courier</small></li>
-          <li><span className="dot"></span><b>Delivered</b><small>Rate your job</small></li>
+          {t("tracking.steps").map(([title, sub], i) => <li key={i} className={STATES[i] || undefined}><span className="dot"></span><b>{title}</b><small>{sub}</small></li>)}
         </ol>
       </div>
     </section>

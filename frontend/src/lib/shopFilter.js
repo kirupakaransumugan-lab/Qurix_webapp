@@ -1,7 +1,7 @@
 export const PAGE_SIZE = 12;
 
 export const SORTS = {
-  newest: ["Newest", null],   // the order the server sends
+  newest: ["Newest", null],   // the order the server sends. Labels are in i18n/strings.js (shop.sorts)
   low: ["Price: low to high", (a, b) => byPrice(a, b, 1)],
   high: ["Price: high to low", (a, b) => byPrice(a, b, -1)],
   name: ["Name: A to Z", (a, b) => a.name.localeCompare(b.name)],

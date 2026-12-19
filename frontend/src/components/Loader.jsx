@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "../lib/lang.jsx";
 
 const MIN_MS = 3000, MAX_MS = 12000;
 
 // Plays the printing video, then reveals the site once the video and the 3D hero are both ready.
 export default function Loader({ heroReady, onDone }) {
+  const { t } = useLang();
   const video = useRef(null);
   const ready = useRef(false);
   const doneRef = useRef(onDone);
@@ -62,11 +64,11 @@ export default function Loader({ heroReady, onDone }) {
       <div className="loader__shade" />
       <div className="loader__content">
         <div className="brand brand--lg">qurix<sup>®</sup></div>
-        <p className="loader__quote">Quality is our sign</p>
+        <p className="loader__quote">{t("brand.sign")}</p>
         <div className="loader__bar"><span style={{ width: shown + "%" }} /></div>
-        <p className="loader__status">Warming up the workshop… <b>{shown}%</b></p>
+        <p className="loader__status">{t("loader.status")} <b>{shown}%</b></p>
       </div>
-      <button className="loader__skip" type="button" onClick={() => setClosing(true)}>Skip intro →</button>
+      <button className="loader__skip" type="button" onClick={() => setClosing(true)}>{t("loader.skip")}</button>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 """Checks on what customers type. Every message here is shown to them."""
 import re
 import secrets
+from datetime import date
+from decimal import Decimal, InvalidOperation
 from pathlib import PurePath
 
 from fastapi import HTTPException
@@ -60,6 +62,34 @@ def quantity(value) -> int:
     if type(value) is not int or not 1 <= value <= 999:
         raise UserError("Quantity must be between 1 and 999.")
     return value
+
+
+def price(value) -> Decimal | None:
+    """LKR, or None if it's empty."""
+    if value is None or value == "":
+        return None
+    try:
+        amount = Decimal(str(value))
+        if isinstance(value, bool) or not amount.is_finite() or not 0 < amount < 10_000_000 or amount != round(amount, 2):
+            raise InvalidOperation
+    except InvalidOperation:
+        raise UserError("Please check the price.")
+    return amount
+
+
+def day(value, label: str, *, required: bool = False) -> date | None:
+    """A date as YYYY-MM-DD, or None if it's empty."""
+    if value is None or value == "":
+        if required:
+            raise UserError(f"Please choose {label}.")
+        return None
+    try:
+        found = date.fromisoformat(value) if isinstance(value, str) and len(value) == 10 else None
+    except ValueError:
+        found = None
+    if not found or not 2020 <= found.year <= 2100:
+        raise UserError(f"Please check {label}.")
+    return found
 
 
 def file_type(name: str | None) -> str | None:

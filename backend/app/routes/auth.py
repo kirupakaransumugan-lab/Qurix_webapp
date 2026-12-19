@@ -9,6 +9,7 @@ from fastapi import APIRouter, Body, Depends, Request, Response
 
 from ..db import connect
 from ..limits import RateLimit
+from ..projects import log
 from ..validation import UserError, email, new_password, text
 
 router = APIRouter()
@@ -83,6 +84,7 @@ def register(request: Request, response: Response, body: dict = Body()):
                 raise
             raise UserError("This email already has an account. Please log in.", 409)
         user_id = cur.lastrowid
+        log(cur, "customer", f"New customer registered: {name}")
         start_session(cur, user_id, request, response)
     return {"user": {"id": user_id, "name": name, "email": address, "role": "user"}}
 
@@ -121,3 +123,27 @@ def logout(request: Request, response: Response):
 def me(user: dict | None = Depends(find_user)):
     """{ user: null } when nobody is logged in."""
     return {"user": user}
+
+
+@router.patch("/api/auth/me")
+def rename(body: dict = Body(), user: dict = Depends(require_user)):
+    """Body: { name }"""
+    name = text(body.get("name"), "your name", shortest=2, longest=100, required=True)
+    with connect() as cur:
+        cur.execute("UPDATE users SET name = %s WHERE id = %s", [name, user["id"]])
+    return {"user": user | {"name": name}}
+
+
+@router.post("/api/auth/password", dependencies=[Depends(login_limit)])
+def change_password(request: Request, body: dict = Body(), user: dict = Depends(require_user)):
+    """Body: { current, password }. Every other device is logged out."""
+    current, password = body.get("current"), new_password(body.get("password"))
+    with connect() as cur:
+        cur.execute("SELECT password_hash FROM users WHERE id = %s", [user["id"]])
+        try:
+            hasher.verify(cur.fetchone()["password_hash"], current if isinstance(current, str) else "")
+        except VerificationError:
+            raise UserError("Your current password is wrong.")
+        cur.execute("UPDATE users SET password_hash = %s WHERE id = %s", [hasher.hash(password), user["id"]])
+        cur.execute("DELETE FROM sessions WHERE user_id = %s AND token_hash <> %s", [user["id"], token_hash(request.cookies[COOKIE])])
+    return {"ok": True}

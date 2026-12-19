@@ -1,15 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
+import { useLang } from "../lib/lang.jsx";
 import { initQurix3D } from "../lib/qurix3d.js";
 
-const MODES = ["Signature", "Welding", "CNC", "3D Printing"];
-const MARQUEE = ["Welding", "CNC Machining", "3D Printing", "Fabrication", "CAD Design", "Machinery Making", "Metal Plating", "Electronics"];
+// The words are in i18n/strings.js (hero). The marquee scrolls in about 4 s per word: change its speed in style.css with the list.
 
-export default function Hero({
-  revealed, onReady, className = "",
-  title = "Engineering, signed with quality.",
-  sub = "Welding · CNC machining · 3D printing — Jaffna",
-}) {
+export default function Hero({ revealed, onReady, className = "" }) {
+  const { lang, t } = useLang();
   const hero = useRef(null);
   const scene = useRef(null);
 
@@ -20,31 +17,32 @@ export default function Hero({
 
   // Runs after the effect above, so the scene exists by now.
   useEffect(() => { if (revealed) scene.current?.reveal(); }, [revealed]);
+  useEffect(() => { scene.current?.setWords(t("hero.captions"), t("hero.dot"), t("hero.canvas")); }, [lang, t, onReady]);   // onReady: a new scene needs them too
 
   // qurix3d.js adds the canvas and drives the mode buttons' classes itself.
   return (
     <section className={("hero " + className).trim()} id="hero" ref={hero}>
       <div className="hero__fallback" aria-hidden="true">qurix</div>
-      <span className="hero__dot" id="heroDot" aria-hidden="true"><b>touch</b></span>
+      <span className="hero__dot" id="heroDot" aria-hidden="true"><b>{t("hero.dot")[0]}</b></span>
 
       <div className="hero__head reveal">
-        <h1 className="hero__title">{title}</h1>
-        <p className="hero__sub">{sub}</p>
+        <h1 className="hero__title">{t("hero.title")}</h1>
+        <p className="hero__sub">{t("hero.sub")}</p>
       </div>
 
-      <div className="hero__modes" id="heroModes" aria-label="See the word made by each discipline">
+      <div className="hero__modes" id="heroModes" aria-label={t("hero.modesLabel")}>
         <div className="hero__mode-row">
-          {MODES.map((m, i) => (
-            <button key={m} type="button" className="mode" data-mode={i}><i>{"0" + i}</i>{m}<span className="mode__bar"><i /></span></button>
+          {t("hero.modes").map((m, i) => (
+            <button key={i} type="button" className="mode" data-mode={i}><i>{"0" + i}</i>{m}<span className="mode__bar"><i /></span></button>
           ))}
         </div>
         <p className="hero__mode-cap" id="modeCap" aria-live="polite" />
       </div>
 
       <div className="hero__strip">
-        <Link to="/#reviews" className="hero__friends">187+ Friends <span>4.5★</span></Link>
+        <Link to="/#reviews" className="hero__friends">{t("hero.friends")} <span>4.5★</span></Link>
         <div className="hero__marquee" aria-hidden="true">
-          <div className="hero__track">{[...MARQUEE, ...MARQUEE].map((m, i) => <span key={i}>{m}</span>)}</div>
+          <div className="hero__track">{[...t("hero.marquee"), ...t("hero.marquee")].map((m, i) => <span key={i}>{m}</span>)}</div>
         </div>
       </div>
     </section>

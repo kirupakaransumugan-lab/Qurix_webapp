@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import ProductGrid from "../components/ProductGrid.jsx";
 import ShopFilters from "../components/ShopFilters.jsx";
 import { categoriesOf, useProducts } from "../lib/useProducts.js";
+import { useLang } from "../lib/lang.jsx";
 import { useSaved } from "../lib/saved.jsx";
 import { PAGE_SIZE, SORTS, filterProducts, priceBounds } from "../lib/shopFilter.js";
 
@@ -22,6 +23,7 @@ function Pill({ on, onClick, children }) {
 }
 
 export default function Shop() {
+  const { t } = useLang();
   const { status, products, retry } = useProducts();
   const { saved } = useSaved();
   const [filters, setFilters] = useState(NONE);
@@ -47,13 +49,13 @@ export default function Shop() {
       <section className="shop-hero">
         <img className="shop-hero__img" src="/media/shop-hero.webp" alt="" width="1874" height="554" />
         <div className="shop-wrap">
-          <p className="shop-hero__tag">Qurix Shop</p>
-          <h1>Engineered Products<br />&amp; Maker Essentials<i>.</i></h1>
-          <p className="shop-hero__sub">Ready-made products, spare parts, kits and materials for your projects.</p>
+          <p className="shop-hero__tag">{t("shop.tag")}</p>
+          <h1>{t("shop.h1a")}<br />{t("shop.h1b")}<i>.</i></h1>
+          <p className="shop-hero__sub">{t("shop.sub")}</p>
           <ul>
-            <li><Icon><path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" /></Icon>In-stock Items</li>
-            <li><Icon><path d="M2.5 6h11v10h-11zM13.5 9.5H18l3.5 3.5v3h-8" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></Icon>Islandwide Delivery</li>
-            <li><Icon><path d="M12 3 5 5.5V11c0 5 3 8 7 10 4-2 7-5 7-10V5.5zM9 11.8l2.2 2.2L15.2 10" /></Icon>Pay on Pickup</li>
+            <li><Icon><path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" /></Icon>{t("shop.perks")[0]}</li>
+            <li><Icon><path d="M2.5 6h11v10h-11zM13.5 9.5H18l3.5 3.5v3h-8" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></Icon>{t("shop.perks")[1]}</li>
+            <li><Icon><path d="M12 3 5 5.5V11c0 5 3 8 7 10 4-2 7-5 7-10V5.5zM9 11.8l2.2 2.2L15.2 10" /></Icon>{t("shop.perks")[2]}</li>
           </ul>
         </div>
       </section>
@@ -61,9 +63,9 @@ export default function Shop() {
       <div className="shop-wrap" id="products">
         {products.length > 0 && (
           <div className="shop-cats">
-            <h2>Shop</h2>
-            <div className="pills" role="group" aria-label="Category">
-              <Pill on={!filters.categories.length} onClick={() => set({ categories: [] })}>All Products <small>({products.length})</small></Pill>
+            <h2>{t("shop.heading")}</h2>
+            <div className="pills" role="group" aria-label={t("shop.category")}>
+              <Pill on={!filters.categories.length} onClick={() => set({ categories: [] })}>{t("shop.allProducts")} <small>({products.length})</small></Pill>
               {categories.map(([c, n]) => <Pill key={c} on={filters.categories.includes(c)} onClick={() => set({ categories: [c] })}>{ICONS[c] && <Icon>{ICONS[c]}</Icon>}{c} <small>({n})</small></Pill>)}
             </div>
           </div>
@@ -73,31 +75,31 @@ export default function Shop() {
           <div className="shop-main">
             {products.length > 0 && (
               <div className="shop-bar">
-                <button type="button" className="shop-bar__filters" aria-expanded={panel} aria-controls="shopFilters" onClick={() => setPanel(!panel)}>{panel ? "Hide filters" : "Filters"}</button>
-                <span role="status">{shown.length ? `Showing ${first + 1}–${first + visible.length} of ${shown.length} ${shown.length === 1 ? "product" : "products"}` : "No products found"}</span>
-                <label className="shop-sort">Sort by:
+                <button type="button" className="shop-bar__filters" aria-expanded={panel} aria-controls="shopFilters" onClick={() => setPanel(!panel)}>{t(panel ? "shop.hideFilters" : "shop.filters")}</button>
+                <span role="status">{shown.length ? t("shop.showing", { from: first + 1, to: first + visible.length, n: shown.length, what: t(shown.length === 1 ? "shop.product" : "shop.products") }) : t("shop.none")}</span>
+                <label className="shop-sort">{t("shop.sortBy")}
                   <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}>
-                    {Object.entries(SORTS).map(([key, [label]]) => <option key={key} value={key}>{label}</option>)}
+                    {Object.keys(SORTS).map((key) => <option key={key} value={key}>{t("shop.sorts")[key]}</option>)}
                   </select>
                 </label>
-                <div className="shop-view" role="group" aria-label="Layout">
-                  <button type="button" aria-label="Grid" aria-pressed={view === "grid"} onClick={() => setView("grid")}><Icon><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" /></Icon></button>
-                  <button type="button" aria-label="List" aria-pressed={view === "list"} onClick={() => setView("list")}><Icon><path d="M4 6h.01M4 12h.01M4 18h.01M8.5 6H20M8.5 12H20M8.5 18H20" /></Icon></button>
+                <div className="shop-view" role="group" aria-label={t("shop.layout")}>
+                  <button type="button" aria-label={t("shop.grid")} aria-pressed={view === "grid"} onClick={() => setView("grid")}><Icon><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" /></Icon></button>
+                  <button type="button" aria-label={t("shop.list")} aria-pressed={view === "list"} onClick={() => setView("list")}><Icon><path d="M4 6h.01M4 12h.01M4 18h.01M8.5 6H20M8.5 12H20M8.5 18H20" /></Icon></button>
                 </div>
               </div>
             )}
             <ProductGrid status={status} products={visible} total={products.length} retry={retry} list={view === "list"} onClear={clear} />
             {pages > 1 && (
-              <nav className="pager" aria-label="Pages">
-                {Array.from({ length: pages }, (_, i) => <button key={i} type="button" aria-label={`Page ${i + 1}`} aria-current={i + 1 === current ? "page" : undefined} onClick={() => goTo(i + 1)}>{i + 1}</button>)}
+              <nav className="pager" aria-label={t("shop.pages")}>
+                {Array.from({ length: pages }, (_, i) => <button key={i} type="button" aria-label={t("shop.page", { n: i + 1 })} aria-current={i + 1 === current ? "page" : undefined} onClick={() => goTo(i + 1)}>{i + 1}</button>)}
               </nav>
             )}
           </div>
         </div>
         {products.length > 0 && (
           <div className="shop-custom">
-            <div><h2>Need something custom?</h2><p>Send a drawing, photo or 3D file and we'll quote it.</p></div>
-            <Link to="/#quote" className="btn btn--grad">Upload a file</Link>
+            <div><h2>{t("shop.customH")}</h2><p>{t("shop.customP")}</p></div>
+            <Link to="/#quote" className="btn btn--grad">{t("shop.upload")}</Link>
           </div>
         )}
       </div>

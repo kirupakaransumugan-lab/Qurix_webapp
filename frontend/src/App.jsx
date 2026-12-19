@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import Nav from "./components/Nav.jsx";
 import AuthPopup from "./components/AuthPopup.jsx";
@@ -9,6 +9,10 @@ import Shop from "./pages/Shop.jsx";
 import Account, { Dashboard, Designs, Details, Orders, Project } from "./pages/Account.jsx";
 import Cart from "./pages/Cart.jsx";
 import Placeholder from "./pages/Placeholder.jsx";
+import { useLang } from "./lib/lang.jsx";
+
+// Downloaded only when someone opens it, so customers never load the admin panel
+const Admin = lazy(() => import("./pages/admin/Admin.jsx"));
 
 // React Router doesn't scroll by itself: go to the #section, or to the top of a new page.
 function ScrollToHash() {
@@ -22,18 +26,19 @@ function ScrollToHash() {
 
 export default function App() {
   // The intro video plays once per visit, not on every return to the home page.
+  const { t } = useLang();
+  const inAdmin = useLocation().pathname.startsWith("/admin");   // has its own menu and no footer
   const [introSeen, setIntroSeen] = useState(false);
   return (
     <>
-      <Progress />
-      <Nav />
+      {!inAdmin && <><Progress /><Nav /></>}
       <Routes>
         <Route path="/" element={<Home introSeen={introSeen} onIntroSeen={() => setIntroSeen(true)} />} />
-        <Route path="/portfolio" element={<Placeholder title="Portfolio" />} />
+        <Route path="/portfolio" element={<Placeholder title={t("pages.portfolio")} />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Placeholder title="Checkout" />} />
-        <Route path="/track" element={<Placeholder title="Track your order" />} />
+        <Route path="/checkout" element={<Placeholder title={t("pages.checkout")} />} />
+        <Route path="/track" element={<Placeholder title={t("pages.track")} />} />
         <Route path="/account" element={<Account />}>
           <Route index element={<Dashboard />} />
           <Route path="orders" element={<Orders />} />
@@ -41,11 +46,12 @@ export default function App() {
           <Route path="designs" element={<Designs />} />
           <Route path="details" element={<Details />} />
         </Route>
-        <Route path="/terms" element={<Placeholder title="Terms of Service" />} />
-        <Route path="/privacy" element={<Placeholder title="Privacy Policy" />} />
-        <Route path="*" element={<Placeholder title="Page not found" note="That page doesn't exist." />} />
+        <Route path="/admin/*" element={<Suspense fallback={<main className="container page"><p className="muted" role="status">Loading…</p></main>}><Admin /></Suspense>} />
+        <Route path="/terms" element={<Placeholder title={t("pages.terms")} />} />
+        <Route path="/privacy" element={<Placeholder title={t("pages.privacy")} />} />
+        <Route path="*" element={<Placeholder title={t("pages.notFound")} note={t("pages.notFoundNote")} />} />
       </Routes>
-      <Footer />
+      {!inAdmin && <Footer />}
       <AuthPopup />
       <ScrollToHash />
     </>

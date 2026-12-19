@@ -5,13 +5,15 @@
    - Disciplines: the word re-renders as Welding / CNC / 3D Printing (tabs in the hero, auto-cycling).
    - The word stays fixed; hovering squeezes the tubes (in Welding mode the cursor becomes the torch).
    Pure WebGL 1, no libraries, works from file:// and offline.
-   initQurix3D(hero, onReady) starts it and returns { reveal, destroy }.
+   initQurix3D(hero, onReady) starts it and returns { reveal, destroy, setWords }.
+   setWords(captions, dot, label) changes the language of the captions, the dot label and the canvas description.
    onReady(ok) runs after the first frame, or with false when WebGL is unavailable. */
 export function initQurix3D(hero, onReady) {
   var ac = new AbortController(), dead = false, rafId = 0, observer = null, gl = null;
   function on(target, type, fn) { target.addEventListener(type, fn, { signal: ac.signal }); }
   var api = {
     reveal: function () {},
+    setWords: function () {},
     destroy: function () {
       dead = true;
       cancelAnimationFrame(rafId);
@@ -437,6 +439,7 @@ export function initQurix3D(hero, onReady) {
     "CNC machining — parts cut from your drawing or CAD file.",
     "3D printing — up to 300 × 300 × 400 mm, running 24/7."
   ];
+  var DOT = ["touch", "weld"];                       // Hero.jsx replaces both with the chosen language
   var mode = 0, matW = [1, 0, 0, 0], CYCLE_MS = 5600, modeElapsed = 0, cyclePaused = false;
   function setMode(m, fromUser) {
     mode = m; modeElapsed = 0;
@@ -446,10 +449,16 @@ export function initQurix3D(hero, onReady) {
       var bar = b.querySelector(".mode__bar i"); if (bar) bar.style.transform = "scaleX(0)";
     });
     if (modeCap) { modeCap.classList.remove("is-in"); void modeCap.offsetWidth; modeCap.textContent = CAPS[m]; modeCap.classList.add("is-in"); }
-    if (dotLabel) dotLabel.textContent = m === 1 ? "weld" : "touch";
+    if (dotLabel) dotLabel.textContent = DOT[m === 1 ? 1 : 0];
     if (reduced) matW = [0, 0, 0, 0].map(function (_, i) { return i === m ? 1 : 0; });
     if (fromUser) { needsRender = true; kick(); }
   }
+  api.setWords = function (caps, dot, label) {
+    CAPS = caps; DOT = dot;
+    if (label) canvas.setAttribute("aria-label", label);
+    if (modeCap && modeCap.textContent) modeCap.textContent = CAPS[mode];   // the caption on screen now, too
+    if (dotLabel) dotLabel.textContent = DOT[mode === 1 ? 1 : 0];
+  };
   modeBtns.forEach(function (b, i) {
     on(b, "click", function () { setMode(i, true); });
     on(b, "pointerenter", function () { cyclePaused = true; });

@@ -19,7 +19,7 @@ Try every request at http://localhost:3001/docs
 
 | Request | What it does |
 |---|---|
-| `GET /api/products` | The shop's products |
+| `GET /api/products` | The shop's products. `price` is what the customer pays today; with an offer, `listPrice` is the full price |
 | `POST /api/orders` | Saves an order. Names and prices always come from the database |
 | `POST /api/quotes` | Saves a quote request and its files |
 | `POST /api/quotes/analyze?type=stl` | Measures a 3D model |
@@ -28,8 +28,9 @@ Try every request at http://localhost:3001/docs
 | `GET /api/auth/me` | Who is logged in |
 | `GET /api/account` | The customer's own orders and quote requests, for the dashboard |
 | `GET /api/account/designs/{id}` | Downloads a file they uploaded |
-| `GET /api/admin/users` | Admins only: every user |
-| `PATCH /api/admin/users/{id}` | Admins only: changes a user's role |
+| `PATCH /api/auth/me`, `POST /api/auth/password` | Changes your own name or password |
+| `GET /api/services` | The services customers can ask for right now |
+| `/api/admin/...` | The admin panel, admins only. Every request is listed at `/docs` |
 
 ## Admins
 
@@ -39,40 +40,22 @@ Everyone who registers is a normal user. Make the first admin in MySQL Workbench
 UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 ```
 
-That admin can then change others from Postman (body: raw, JSON). Postman keeps the login cookie by itself.
+Log out and in again, and you land in the admin panel (`/admin`). Other admins are added there, under Users.
+Postman works too: `POST /api/auth/login` first (it keeps the cookie), then any `/api/admin/...` request.
 
-1. `POST http://localhost:3001/api/auth/login` with `{ "email": "you@example.com", "password": "..." }`
-2. `GET http://localhost:3001/api/admin/users` to find the person's `id`
-3. `PATCH http://localhost:3001/api/admin/users/5` with `{ "role": "admin" }` (or `"user"`)
+## How the panel counts
+
+- **Orders**: shop orders, plus quotes the customer accepted. Before that they are under Quotes.
+- **Active projects**: confirmed or accepted, in production, or ready.
+- **Revenue**: every confirmed order and accepted quote, on the day it was ordered, before delivery and discounts. Payments aren't tracked.
+- **Customers**: everyone who ordered, asked for a quote, registered, or was added by hand, matched by account and phone number.
 
 ## Everyday jobs
 
-There is no admin page yet, so use MySQL Workbench. Product changes show on the next page load.
+Use the admin panel for orders, quotes, prices, products, stock, photos and offers.
 
-```sql
--- new orders, newest first
-SELECT o.code, o.created_at, o.customer_name, o.phone, o.delivery, o.address, o.subtotal, i.qty, i.name
-FROM orders o JOIN order_items i ON i.order_id = o.id WHERE o.status = 'new' ORDER BY o.id DESC;
-
--- new quote requests; the files are in backend/uploads/ under stored_name
-SELECT q.*, f.original_name, f.stored_name
-FROM quotes q LEFT JOIN quote_files f ON f.quote_id = q.id WHERE q.status = 'new' ORDER BY q.id DESC;
-
--- move a job along; the customer sees it on their dashboard
--- orders: new, confirmed, in_production, ready, delivered, cancelled
-UPDATE orders SET status = 'in_production' WHERE code = 'QO-7K3M9P';
--- quotes: new, quoted, accepted, declined, in_production, ready, completed
-UPDATE quotes SET status = 'quoted' WHERE code = 'QR-4T8WXN';
-
--- change a price, stock, or hide a product
-UPDATE products SET price = 1500 WHERE id = 'phone-stand';
-UPDATE products SET in_stock = FALSE WHERE id = 'phone-stand';
-UPDATE products SET active = FALSE WHERE id = 'phone-stand';
-
--- add a product (photo in frontend/public/products/)
-INSERT INTO products (id, name, category, description, price, image_url)
-VALUES ('cable-clip', 'Cable Clip', '3D Printed', '3D Printed · PLA', 150, '/products/cable-clip.webp');
-```
+Offers: a product can have its own offer price (on the product's page), and Offers gives % off a category or the whole shop between two dates. They don't add up: the customer pays the lowest price. Dates are Sri Lanka dates.
+After updating the code, run `python -m app.setup_db` again: it adds new tables and columns.
 
 Orders and quotes sent while logged in belong to that account. Sent while logged out, they don't show on any dashboard.
 

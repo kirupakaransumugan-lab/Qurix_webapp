@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../lib/auth.jsx";
+import { useLang } from "../lib/lang.jsx";
 
 const Icon = ({ children }) => <svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>;
 const USER = <><circle cx="12" cy="8" r="4.2" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></>;
@@ -8,6 +9,7 @@ const MAIL = <path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7" />;
 const LOCK = <><rect x="4.5" y="10.5" width="15" height="10" rx="2" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2" /></>;
 
 function Field({ icon, label, type = "text", ...input }) {
+  const { t } = useLang();
   const [shown, setShown] = useState(false);
   const secret = type === "password";
   return (
@@ -15,7 +17,7 @@ function Field({ icon, label, type = "text", ...input }) {
       <Icon>{icon}</Icon>
       <input type={secret && shown ? "text" : type} placeholder={label} aria-label={label} required {...input} />
       {secret && (
-        <button type="button" aria-label={`Show ${label.toLowerCase()}`} aria-pressed={shown} onClick={() => setShown(!shown)}>
+        <button type="button" aria-label={t("auth.show", { what: label.toLowerCase() })} aria-pressed={shown} onClick={() => setShown(!shown)}>
           <Icon><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" />{!shown && <path d="M4.5 4.5l15 15" />}</Icon>
         </button>
       )}
@@ -25,6 +27,7 @@ function Field({ icon, label, type = "text", ...input }) {
 
 function AuthForm({ registering }) {
   const { register, login, setPopup } = useAuth();
+  const { t } = useLang();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [sending, setSending] = useState(false);
@@ -34,13 +37,13 @@ function AuthForm({ registering }) {
     e.preventDefault();
     if (sending) return;
     const { confirm, terms, ...fields } = Object.fromEntries(new FormData(e.currentTarget));
-    if (registering && fields.password !== confirm) return setError("The two passwords are not the same.");
+    if (registering && fields.password !== confirm) return setError(t("auth.mismatch"));
     setSending(true);
     setError("");
     try {
-      await (registering ? register({ ...fields, terms: terms === "on" }) : login(fields));
+      const who = await (registering ? register({ ...fields, terms: terms === "on" }) : login(fields));
       setPopup(null);
-      if (!pathname.startsWith("/account")) navigate("/account");   // a link to one order still opens that order
+      if (!/^\/(account|admin)/.test(pathname)) navigate(who.role === "admin" ? "/admin" : "/account");   // a link to one order still opens that order
     } catch (err) {
       setError(err.message);
       setSending(false);
@@ -50,30 +53,30 @@ function AuthForm({ registering }) {
   return (
     <>
         {/* LOGO: put the new logo here, e.g. <img className="auth__logo" src="/media/logo.svg" alt="Qurix" /> */}
-        <p className="auth__tag">Design · Fabricate · Customize</p>
-        <h2 id="authTitle">{registering ? <>Create Your <b>Account</b></> : <>Welcome <b>Back</b></>}</h2>
-        <p className="auth__sub">{registering ? "Join QURIX to bring your ideas to life" : "Log in to your QURIX account"}</p>
+        <p className="auth__tag">{t("auth.tag")}</p>
+        <h2 id="authTitle">{registering ? <>{t("auth.createA")}<b>{t("auth.createB")}</b>{t("auth.createC")}</> : <>{t("auth.welcomeA")}<b>{t("auth.welcomeB")}</b></>}</h2>
+        <p className="auth__sub">{t(registering ? "auth.joinSub" : "auth.loginSub")}</p>
 
         <form onSubmit={submit}>
-          {registering && <Field icon={USER} label="Full name" name="name" autoComplete="name" minLength="2" maxLength="100" />}
-          <Field icon={MAIL} label="Email address" name="email" type="email" autoComplete="email" maxLength="254" />
-          <Field icon={LOCK} label="Password" name="password" type="password" autoComplete={registering ? "new-password" : "current-password"} minLength={registering ? 8 : undefined} maxLength="128" />
+          {registering && <Field icon={USER} label={t("auth.fullName")} name="name" autoComplete="name" minLength="2" maxLength="100" />}
+          <Field icon={MAIL} label={t("auth.email")} name="email" type="email" autoComplete="email" maxLength="254" />
+          <Field icon={LOCK} label={t("auth.password")} name="password" type="password" autoComplete={registering ? "new-password" : "current-password"} minLength={registering ? 8 : undefined} maxLength="128" />
           {registering && (
             <>
-              <Field icon={LOCK} label="Confirm password" name="confirm" type="password" autoComplete="new-password" maxLength="128" />
+              <Field icon={LOCK} label={t("auth.confirm")} name="confirm" type="password" autoComplete="new-password" maxLength="128" />
               <label className="auth__terms">
                 <input type="checkbox" name="terms" required />
-                <span>I agree to the <Link to="/terms" target="_blank">Terms of Service</Link> and <Link to="/privacy" target="_blank">Privacy Policy</Link></span>
+                <span>{t("auth.agreeA")}<Link to="/terms" target="_blank">{t("auth.terms")}</Link>{t("auth.agreeB")}<Link to="/privacy" target="_blank">{t("auth.privacy")}</Link>{t("auth.agreeC")}</span>
               </label>
             </>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
           <button type="submit" className="auth__go" disabled={sending}>
-            {sending ? "Please wait…" : <>{registering ? "Create Account" : "Log In"} <Icon><path d="M4 12h16M14 6l6 6-6 6" /></Icon></>}
+            {sending ? t("auth.wait") : <>{t(registering ? "auth.create" : "auth.login")} <Icon><path d="M4 12h16M14 6l6 6-6 6" /></Icon></>}
           </button>
         </form>
 
-        <p className="auth__or">{registering ? "or sign up with" : "or log in with"}</p>
+        <p className="auth__or">{t(registering ? "auth.orSignUp" : "auth.orLogIn")}</p>
         {/* Off until the Google and GitHub apps exist */}
         <div className="auth__others">
           <button type="button" disabled>
@@ -85,8 +88,8 @@ function AuthForm({ registering }) {
             GitHub
           </button>
         </div>
-        <p className="auth__soon">Google and GitHub are coming soon</p>
-        <p className="auth__swap">{registering ? <>Already have an account? <button type="button" onClick={() => setPopup("login")}>Log In</button></> : <>New to QURIX? <button type="button" onClick={() => setPopup("register")}>Create an account</button></>}</p>
+        <p className="auth__soon">{t("auth.soon")}</p>
+        <p className="auth__swap">{registering ? <>{t("auth.haveAccount")}<button type="button" onClick={() => setPopup("login")}>{t("auth.login")}</button></> : <>{t("auth.newHere")}<button type="button" onClick={() => setPopup("register")}>{t("auth.createLink")}</button></>}</p>
     </>
   );
 }
@@ -94,6 +97,7 @@ function AuthForm({ registering }) {
 // Login and register in one popup. Open it from anywhere: setPopup("login") or setPopup("register")
 export default function AuthPopup() {
   const { popup, setPopup } = useAuth();
+  const { t } = useLang();
   const dialog = useRef(null);
   const open = popup !== null;
 
@@ -111,7 +115,7 @@ export default function AuthPopup() {
         <div className="auth__card">
           <AuthForm key={popup} registering={popup === "register"} />
           {/* last, so the popup opens with the cursor in the first field */}
-          <button type="button" className="auth__close" aria-label="Close" onClick={() => setPopup(null)}><Icon><path d="M6 6l12 12M18 6 6 18" /></Icon></button>
+          <button type="button" className="auth__close" aria-label={t("common.close")} onClick={() => setPopup(null)}><Icon><path d="M6 6l12 12M18 6 6 18" /></Icon></button>
         </div>
       )}
     </dialog>

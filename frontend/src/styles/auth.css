@@ -49,3 +49,8 @@ html:has(.auth[open]){overflow:hidden}
   .auth__card{border-radius:1.75rem;padding-block:1.75rem}
   .auth__tag{font-size:.72rem;letter-spacing:.14em}
 }
+@media (max-width:360px){
+  .auth-field{gap:.5rem;padding-left:.75rem}
+  :lang(ta) .auth__card h2{font-size:1.45rem}
+  :lang(ta) .auth-field input::placeholder{font-size:.74rem}
+}

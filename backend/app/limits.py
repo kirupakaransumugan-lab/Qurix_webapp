@@ -8,6 +8,7 @@ from .validation import UserError
 
 MB = 1024 * 1024
 MAX_FILE = 120 * MB
+MAX_PHOTO = 5 * MB
 
 
 class RateLimit:
@@ -39,7 +40,8 @@ class BodyLimit:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         path = scope["path"]
-        limit = MAX_FILE if path == "/api/quotes/analyze" else 5 * MAX_FILE + MB if path == "/api/quotes" else 50 * 1024
+        limit = (MAX_FILE if path == "/api/quotes/analyze" else 5 * MAX_FILE + MB if path == "/api/quotes"
+                 else MAX_PHOTO if path.startswith("/api/admin/products/") and path.endswith("/image") else 50 * 1024)
         got = 0
 
         async def limited():
@@ -47,7 +49,8 @@ class BodyLimit:
             message = await receive()
             got += len(message.get("body", b""))
             if got > limit:
-                raise UserError("That's too large. Files can be 120 MB at most." if limit >= MB else "That request is too large.", 413)
+                raise UserError("The photo can be 5 MB at most." if limit == MAX_PHOTO else
+                                "That's too large. Files can be 120 MB at most." if limit > MB else "That request is too large.", 413)
             return message
 
         await self.app(scope, limited, send)
