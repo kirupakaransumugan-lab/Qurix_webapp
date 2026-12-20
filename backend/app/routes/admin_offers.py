@@ -5,9 +5,9 @@ from .. import offers
 from ..db import connect
 from ..projects import log
 from ..validation import UserError, day, text
-from .auth import require_admin
+from .auth import allow, guard
 
-router = APIRouter(prefix="/api/admin/offers", dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/api/admin/offers", dependencies=[Depends(guard)])
 FIELDS = "id, label, category, percent, starts_on, ends_on, active"
 
 
@@ -46,6 +46,7 @@ def describe(offer: dict) -> str:
 
 
 @router.get("")
+@allow("catalog")
 def all_offers():
     """Newest first. `today` is Sri Lanka's date, so the panel says Running / Starts soon / Ended the same way the shop decides."""
     with connect() as cur:
@@ -54,6 +55,7 @@ def all_offers():
 
 
 @router.post("", status_code=201)
+@allow("catalog")
 def add_offer(body: dict = Body()):
     """Body: { label, category (empty = everything), percent, startsOn, endsOn, active }"""
     values = read_offer({"label": None, "percent": None, "startsOn": None, "endsOn": None} | body)
@@ -65,6 +67,7 @@ def add_offer(body: dict = Body()):
 
 
 @router.patch("/{id_}")
+@allow("catalog")
 def change_offer(id_: int, body: dict = Body()):
     values = read_offer(body)
     if not values:
@@ -85,6 +88,7 @@ def change_offer(id_: int, body: dict = Body()):
 
 
 @router.delete("/{id_}")
+@allow("catalog")
 def delete_offer(id_: int):
     with connect() as cur:
         cur.execute(f"SELECT {FIELDS} FROM category_offers WHERE id = %s FOR UPDATE", [id_])

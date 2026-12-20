@@ -22,10 +22,10 @@ function Stat({ icon, label, total, list, value, colour, to }) {
   );
 }
 
-const ICONS = { order: "products", quote: "quotes", update: "update", customer: "users" };
-const Feed = ({ list }) => (list.length ? (
+const ICONS = { order: "products", quote: "quotes", update: "update", customer: "users", billing: "money", access: "settings" };
+const Feed = ({ list, by }) => (list.length ? (
   <ul className="adm-feed">
-    {list.map((a) => <li key={a.id}><span><Icon name={ICONS[a.kind]} /></span>{a.code ? <Link to={"/admin/jobs/" + a.code}>{a.message}</Link> : <p>{a.message}</p>}<time dateTime={new Date(a.created * 1000).toISOString()} title={new Date(a.created * 1000).toLocaleString()}>{ago(a.created)}</time></li>)}
+    {list.map((a) => <li key={a.id}><span><Icon name={ICONS[a.kind]} /></span>{a.code ? <Link to={"/admin/jobs/" + a.code}>{a.message}</Link> : <p>{a.message}</p>}{by && a.actor && <small>by {a.actorEmail}</small>}<time dateTime={new Date(a.created * 1000).toISOString()} title={new Date(a.created * 1000).toLocaleString()}>{ago(a.created)}</time></li>)}
   </ul>
 ) : <p className="adm-empty">New orders, quotes and changes show up here.</p>);
 
@@ -57,6 +57,7 @@ export default function Dashboard() {
         <Card title="Quick actions" className="adm-quick">
           <Link to="/admin/orders/new"><Icon name="plus" />Create new order<Icon name="arrow" /></Link>
           <Link to="/admin/quotes/new"><Icon name="quotes" />Generate quote<Icon name="arrow" /></Link>
+          <Link to="/admin/billing/new"><Icon name="money" />Make a bill<Icon name="arrow" /></Link>
           <Link to="/admin/customers/new"><Icon name="addUser" />Add customer<Icon name="arrow" /></Link>
         </Card>
       </div>
@@ -73,5 +74,5 @@ export default function Dashboard() {
 
 export function Activity() {
   const { activity } = useAdmin();
-  return <><PageHead title="Recent activity" /><Card><Feed list={activity} /></Card></>;
+  return <><PageHead title="Recent activity" /><p className="adm-note">The last 100 things that happened. The email is the admin who did it.</p><Card><Feed list={activity} by /></Card></>;
 }

@@ -9,9 +9,9 @@ from ..db import connect
 from ..projects import log
 from ..validation import UserError, day, price, text
 from . import products
-from .auth import require_admin
+from .auth import allow, guard
 
-router = APIRouter(prefix="/api/admin/products", dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/api/admin/products", dependencies=[Depends(guard)])
 FIELDS = "id, name, category, description, price, offer_price, offer_ends, in_stock, badge, image_url, rating, reviews, active"
 # what can be changed -> its column and its check
 CHANGES = {
@@ -52,6 +52,7 @@ def admin_view(row: dict) -> dict:
 
 
 @router.get("")
+@allow("catalog")
 def all_products():
     """Hidden ones too, newest first."""
     with connect() as cur:
@@ -60,6 +61,7 @@ def all_products():
 
 
 @router.post("", status_code=201)
+@allow("catalog")
 def add_product(body: dict = Body()):
     """Body: { name, category, description, badge, price, inStock, active }"""
     values = read_product({"name": None, "category": None} | body)
@@ -76,6 +78,7 @@ def add_product(body: dict = Body()):
 
 
 @router.patch("/{id_}")
+@allow("catalog")
 def change_product(id_: str, body: dict = Body()):
     values = read_product(body)
     if not values:
@@ -121,6 +124,7 @@ def save_photo(id_: str, data: bytes) -> str:
 
 
 @router.put("/{id_}/image")
+@allow("catalog")
 async def change_photo(id_: str, request: Request):
     """The request body is the photo itself. BodyLimit stops it at 5 MB."""
     return {"imageUrl": await run_in_threadpool(save_photo, id_, await request.body())}

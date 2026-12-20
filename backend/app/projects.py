@@ -1,5 +1,8 @@
 """Orders and quote requests, as the customer dashboard and the admin panel show them."""
 from collections import defaultdict
+from contextvars import ContextVar
+
+ACTOR = ContextVar("actor", default=None)   # the admin behind this request; auth.guard fills it in
 
 # The same names as in frontend/src/lib/projects.js
 STATUSES = {
@@ -12,7 +15,7 @@ STATUSES = {
 
 def log(cur, kind: str, message: str, code: str | None = None):
     """Adds a line to "Recent activity". Use the cursor of the change itself, so both are saved or neither."""
-    cur.execute("INSERT INTO activity (kind, code, message) VALUES (%s, %s, %s)", [kind, code, message[:255]])
+    cur.execute("INSERT INTO activity (kind, code, message, actor_id) VALUES (%s, %s, %s, %s)", [kind, code, message[:255], ACTOR.get()])
 
 
 def load_projects(cur, where: str, args: list) -> list[dict]:

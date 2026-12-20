@@ -29,7 +29,7 @@ export function Reports() {
         <select aria-label="Months" value={months} onChange={(e) => setMonths(+e.target.value)}><option value="6">Last 6 months</option><option value="12">Last 12 months</option><option value="24">Last 24 months</option></select>
         <button type="button" className="adm-btn" disabled={!orders.length} onClick={save}>Download for Excel</button>
       </PageHead>
-      <p className="adm-note">Revenue is every confirmed order and accepted quote, on the day it was ordered, before delivery and discounts. Payments aren't tracked yet.</p>
+      <p className="adm-note">Revenue is every confirmed order and accepted quote, on the day it was ordered, before delivery and discounts. Money actually received is under Billing.</p>
       <Card title={"Revenue: " + money(sum(orders, revenueOf))}><RevenueChart months={revenue} /></Card>
       <div className="adm-row adm-row--half">
         <Card title="By month"><Table size={24} head={["Month", "Orders", "Revenue"]} rows={revenue.map((m, i) => ({ key: m.id, cells: [`${m.label} ${m.year}`, counts[i].value, money(m.value)] })).reverse()} /></Card>

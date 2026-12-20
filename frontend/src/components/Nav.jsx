@@ -1,3 +1,4 @@
+import { isStaff } from "../lib/access.js";
 import { Fragment, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../lib/auth.jsx";
@@ -47,7 +48,7 @@ export default function Nav() {
 
   const close = () => setOpen(false);
   const ask = (which) => () => { close(); setPopup(which); };   // opens the login or register popup
-  const home = user?.role === "admin" ? "/admin" : "/account";
+  const staff = isStaff(user), home = staff ? "/admin" : "/account";
   const leave = () => logout().then(() => { setStuck(false); close(); }, () => setStuck(true));
   const logoutLabel = t(stuck ? "nav.logOutFailed" : "common.logOut");
   const other = lang === "ta" ? "en" : "ta";
@@ -69,7 +70,7 @@ export default function Nav() {
           {user && pathname.startsWith("/account") ? (
             <div className="nav__auth"><button type="button" onClick={leave}>{logoutLabel}</button></div>
           ) : user ? (
-            <Link to={home} className="nav__user" aria-label={t(user.role === "admin" ? "nav.adminPanel" : "nav.account")} onClick={close}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg></Link>
+            <Link to={home} className="nav__user" aria-label={t(staff ? "nav.adminPanel" : "nav.account")} onClick={close}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg></Link>
           ) : (
             // invisible until we know whether someone is logged in, so it doesn't flash
             <div className="nav__auth" style={user === undefined ? { visibility: "hidden" } : undefined}>
@@ -93,7 +94,7 @@ export default function Nav() {
             ))}
           </div>
           {user
-            ? <div className="menu__auth"><Link to={home} className="btn btn--grad" onClick={close}>{t(user.role === "admin" ? "nav.adminPanel" : "nav.yourAccount")}</Link><button type="button" className="btn btn--ghost" onClick={leave}>{logoutLabel}</button></div>
+            ? <div className="menu__auth"><Link to={home} className="btn btn--grad" onClick={close}>{t(staff ? "nav.adminPanel" : "nav.yourAccount")}</Link><button type="button" className="btn btn--ghost" onClick={leave}>{logoutLabel}</button></div>
             : <div className="menu__auth"><button type="button" className="btn btn--ghost" onClick={ask("login")}>{t("common.logIn")}</button><button type="button" className="btn btn--grad" onClick={ask("register")}>{t("common.register")}</button></div>}
           <ul className="social">
             {SOCIAL.map(([name, url]) => <li key={name}><a href={url} target="_blank" rel="noopener">{name}</a></li>)}

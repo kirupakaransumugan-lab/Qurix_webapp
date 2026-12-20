@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
+import { can, isStaff } from "../../lib/access.js";
 import { customersOf, isNew, isOrder, isQuote, search } from "../../lib/admin.js";
 import { get } from "../../lib/api.js";
 import { useAuth } from "../../lib/auth.jsx";
+import { Bill, Billing, NewBill } from "./Billing.jsx";
 import Dashboard, { Activity } from "./Dashboard.jsx";
 import { Job, NewOrder, NewQuote, Orders, Projects, Quotes } from "./Jobs.jsx";
-import { Customer, Customers, NewCustomer, Users } from "./People.jsx";
+import { Customer, Customers, NewCustomer, User, Users } from "./People.jsx";
 import { Product, Products, Services } from "./Catalog.jsx";
 import Offers from "./Offers.jsx";
 import { Reports, Settings } from "./Reports.jsx";
 import { Icon } from "./parts.jsx";
 import "../../styles/admin.css";
 
-const PAGES = [["", "Dashboard", "home"], ["orders", "Orders"], ["projects", "Projects"], ["quotes", "Quotes"], ["customers", "Customers"], ["services", "Services"], ["products", "Products"], ["offers", "Offers", "tag"], ["users", "Users"], ["reports", "Reports"]];
+// address, name, the permission a second admin needs ("main" = main admins only), icon if it isn't the address
+const PAGES = [
+  ["", "Dashboard", "main", "home"], ["orders", "Orders", "orders.view"], ["projects", "Projects", "orders.view"], ["quotes", "Quotes", "orders.view"],
+  ["billing", "Billing", "billing.view", "money"], ["customers", "Customers", "orders.view"], ["services", "Services", "catalog"], ["products", "Products", "catalog"],
+  ["offers", "Offers", "catalog", "tag"], ["users", "Users", "main"], ["reports", "Reports", "main"],
+];
 
 function SearchBox({ data }) {
   const [text, setText] = useState("");
@@ -77,20 +84,22 @@ function Shell({ data, trouble, reload }) {
   const [stuck, setStuck] = useState(false);
   const waiting = data.jobs.filter(isNew);
   const badges = { orders: waiting.filter(isOrder).length, quotes: waiting.filter(isQuote).length };
-  const context = useMemo(() => ({ ...data, reload }), [data, reload]);
+  const may = useCallback((permission) => can(user, permission), [user]);
+  const context = useMemo(() => ({ ...data, reload, can: may }), [data, reload, may]);
+  const pages = PAGES.filter(([, , need]) => may(need));
   useEffect(() => setMenu(false), [pathname]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") setMenu(false); };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
-  const item = ([to, label, icon = to]) => <NavLink key={to} to={"/admin" + (to && "/" + to)} end={!to}><Icon name={icon} />{label}{badges[to] > 0 && <b aria-label={`${badges[to]} new`}>{badges[to]}</b>}</NavLink>;
+  const item = ([to, label, , icon = to]) => <NavLink key={to} to={"/admin" + (to && "/" + to)} end={!to}><Icon name={icon} />{label}{badges[to] > 0 && <b aria-label={`${badges[to]} new`}>{badges[to]}</b>}</NavLink>;
   return (
     <div className={"adm" + (menu ? " is-open" : "")}>
       <aside className="adm-side" id="admSide">
         <Link to="/admin" className="brand">qurix<sup>®</sup></Link>
-        <p>Admin panel</p>
-        <nav aria-label="Admin">{PAGES.map(item)}<hr />{item(["settings", "Settings"])}</nav>
+        <p>{user.role === "admin" ? "Admin panel" : "Staff panel"}</p>
+        <nav aria-label="Admin">{pages.map(item)}<hr />{item(["settings", "Settings"])}</nav>
         <div className={"adm-status" + (trouble ? " is-bad" : "")} role="status"><b>System status</b><span>{trouble || "Server and database are working"}</span></div>
       </aside>
       <button type="button" className="adm-shade" aria-label="Close menu" onClick={() => setMenu(false)} />
@@ -98,12 +107,12 @@ function Shell({ data, trouble, reload }) {
         {pathname.replace(/\/$/, "") === "/admin" && <img className="adm-hero" src="/media/account-cta.webp" alt="" />}
         <div className="adm-bar">
           <button type="button" className="adm-burger" aria-label="Open menu" aria-expanded={menu} aria-controls="admSide" onClick={() => setMenu(true)}><Icon name="menu" /></button>
-          <SearchBox data={data} />
-          <Pop label={`Notifications, ${waiting.length} waiting`} button={<span className={"adm-bell" + (waiting.length ? " is-on" : "")}><Icon name="bell" /></span>}>
+          {may("orders.view") ? <SearchBox data={data} /> : <span className="adm-search" />}
+          {may("orders.view") && <Pop label={`Notifications, ${waiting.length} waiting`} button={<span className={"adm-bell" + (waiting.length ? " is-on" : "")}><Icon name="bell" /></span>}>
             <h2>Waiting for you</h2>
             {waiting.slice(0, 8).map((j) => <Link key={j.code} to={"/admin/jobs/" + j.code}><b>{j.kind === "order" ? "New order" : "New quote request"} {j.code}</b><small>{j.customer}</small></Link>)}
             {!waiting.length && <p className="adm-empty">You're all caught up.</p>}
-          </Pop>
+          </Pop>}
           <Pop label="Your menu" button={<><span className="adm-face" aria-hidden="true">{[...user.name][0].toUpperCase()}</span><span className="adm-me">{user.name.split(/\s+/)[0]}</span><Icon name="down" /></>}>
             <Link to="/admin/settings">Settings</Link>
             <Link to="/">View the website</Link>
@@ -121,7 +130,7 @@ export default function Admin() {
   const { user, expired, setPopup } = useAuth();
   const [data, setData] = useState(null);
   const [trouble, setTrouble] = useState("");
-  const admin = user?.role === "admin" ? user.id : null;
+  const admin = isStaff(user) ? user.id : null;
   const latest = useRef(0);
 
   const reload = useCallback(async () => {
@@ -154,26 +163,33 @@ export default function Admin() {
       {trouble ? <><h1 className="cart__title">We couldn't load the admin panel.</h1><p className="form-error" role="alert">{trouble}</p><button type="button" className="btn btn--grad" onClick={reload}>Try again</button></> : <p className="muted" role="status">Loading the admin panel…</p>}
     </main>
   );
+  // A second admin starts on their first page. Pages they can't use say so; the server refuses them anyway.
+  const first = PAGES.find(([, , need]) => can(user, need));
+  const only = (need, page) => (can(user, need) ? page : <p className="adm-empty">You don't have permission to see this page. Ask the main admin.</p>);
   return (
     <Routes>
       <Route element={<Shell data={data} trouble={trouble} reload={reload} />}>
-        <Route index element={<Dashboard />} />
-        <Route path="activity" element={<Activity />} />
-        <Route path="orders" element={<Orders />} />
-        <Route path="orders/new" element={<NewOrder />} />
-        <Route path="projects" element={<Projects />} />
-        <Route path="quotes" element={<Quotes />} />
-        <Route path="quotes/new" element={<NewQuote />} />
-        <Route path="jobs/:code" element={<Job />} />
-        <Route path="customers" element={<Customers />} />
-        <Route path="customers/new" element={<NewCustomer />} />
-        <Route path="customers/:key" element={<Customer />} />
-        <Route path="services" element={<Services />} />
-        <Route path="products" element={<Products />} />
-        <Route path="products/:id" element={<Product />} />
-        <Route path="offers" element={<Offers />} />
-        <Route path="users" element={<Users />} />
-        <Route path="reports" element={<Reports />} />
+        <Route index element={first?.[0] ? <Navigate to={"/admin/" + first[0]} replace /> : only("main", <Dashboard />)} />
+        <Route path="billing" element={only("billing.view", <Billing />)} />
+        <Route path="billing/new" element={only("billing.create", <NewBill />)} />
+        <Route path="billing/:id" element={only("billing.view", <Bill />)} />
+        <Route path="users/:id" element={only("main", <User />)} />
+        <Route path="activity" element={only("main", <Activity />)} />
+        <Route path="orders" element={only("orders.view", <Orders />)} />
+        <Route path="orders/new" element={only("orders.manage", <NewOrder />)} />
+        <Route path="projects" element={only("orders.view", <Projects />)} />
+        <Route path="quotes" element={only("orders.view", <Quotes />)} />
+        <Route path="quotes/new" element={only("orders.manage", <NewQuote />)} />
+        <Route path="jobs/:code" element={only("orders.view", <Job />)} />
+        <Route path="customers" element={only("orders.view", <Customers />)} />
+        <Route path="customers/new" element={only("orders.manage", <NewCustomer />)} />
+        <Route path="customers/:key" element={only("orders.view", <Customer />)} />
+        <Route path="services" element={only("catalog", <Services />)} />
+        <Route path="products" element={only("catalog", <Products />)} />
+        <Route path="products/:id" element={only("catalog", <Product />)} />
+        <Route path="offers" element={only("catalog", <Offers />)} />
+        <Route path="users" element={only("main", <Users />)} />
+        <Route path="reports" element={only("main", <Reports />)} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<p className="adm-empty">This page doesn't exist.</p>} />
       </Route>

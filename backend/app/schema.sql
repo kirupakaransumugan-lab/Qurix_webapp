@@ -24,9 +24,17 @@ CREATE TABLE IF NOT EXISTS users (
   name              VARCHAR(100) NOT NULL,
   email             VARCHAR(254) NOT NULL UNIQUE,              -- always lower case
   password_hash     VARCHAR(255) NOT NULL,
-  role              ENUM('user','admin') NOT NULL DEFAULT 'user',
+  role              ENUM('user','admin','staff') NOT NULL DEFAULT 'user',   -- staff = a second admin, see staff_permissions
   terms_accepted_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4;
+
+-- What each second admin may do. The names are in app/access.py
+CREATE TABLE IF NOT EXISTS staff_permissions (
+  user_id    INT         NOT NULL,
+  permission VARCHAR(40) NOT NULL,
+  PRIMARY KEY (user_id, permission),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4;
 
 CREATE TABLE IF NOT EXISTS orders (
@@ -105,10 +113,65 @@ CREATE TABLE IF NOT EXISTS category_offers (
 -- What happened, for "Recent activity" in the admin panel
 CREATE TABLE IF NOT EXISTS activity (
   id         INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  kind       ENUM('order','quote','update','customer') NOT NULL,
+  kind       ENUM('order','quote','update','customer','billing','access') NOT NULL,
   code       CHAR(9)      NULL,                              -- the order or quote it is about
   message    VARCHAR(255) NOT NULL,
-  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  actor_id   INT          NULL,                              -- the admin who did it; empty for customers
+  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+) CHARACTER SET utf8mb4;
+
+-- Bills. Never edited or deleted, only cancelled with a reason
+CREATE TABLE IF NOT EXISTS invoices (
+  id            INT           NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  number        INT           NOT NULL UNIQUE,            -- 1, 2, 3... shown as INV-00001
+  job_code      CHAR(9)       NULL,                       -- the order or quote it is for, empty for other work
+  customer_name VARCHAR(100)  NOT NULL,
+  phone         VARCHAR(20)   NOT NULL,
+  address       VARCHAR(500)  NULL,
+  note          VARCHAR(500)  NULL,                       -- printed on the bill
+  subtotal      DECIMAL(12,2) NOT NULL,
+  delivery      DECIMAL(12,2) NOT NULL DEFAULT 0,
+  discount      DECIMAL(12,2) NOT NULL DEFAULT 0,
+  total         DECIMAL(12,2) NOT NULL,                   -- subtotal + delivery - discount
+  due_on        DATE          NULL,
+  created_by    INT           NULL,
+  created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  cancelled_at  TIMESTAMP     NULL,
+  cancelled_by  INT           NULL,
+  cancel_reason VARCHAR(200)  NULL,
+  INDEX (job_code),
+  CHECK (total > 0),
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (cancelled_by) REFERENCES users(id) ON DELETE SET NULL
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE IF NOT EXISTS invoice_items (
+  id         INT           NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  invoice_id INT           NOT NULL,
+  name       VARCHAR(120)  NOT NULL,
+  qty        INT UNSIGNED  NOT NULL,
+  unit_price DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (invoice_id) REFERENCES invoices(id)
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE IF NOT EXISTS payments (
+  id            INT           NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  invoice_id    INT           NOT NULL,
+  request_key   VARCHAR(64)   NOT NULL UNIQUE,            -- stops a double click from saving it twice
+  amount        DECIMAL(12,2) NOT NULL,
+  method        ENUM('cash','bank','card','other') NOT NULL,
+  reference     VARCHAR(100)  NULL,
+  paid_on       DATE          NOT NULL,
+  created_by    INT           NULL,
+  created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  cancelled_at  TIMESTAMP     NULL,
+  cancelled_by  INT           NULL,
+  cancel_reason VARCHAR(200)  NULL,
+  CHECK (amount > 0),
+  FOREIGN KEY (invoice_id) REFERENCES invoices(id),
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (cancelled_by) REFERENCES users(id) ON DELETE SET NULL
 ) CHARACTER SET utf8mb4;
 
 -- The files themselves are in backend/uploads/, under stored_name

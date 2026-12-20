@@ -16,11 +16,12 @@ export const JobTable = ({ jobs, empty }) => (
 
 // A list with filter buttons; the choice is kept in the address, so Back works
 function List({ title, add, jobs, filters, empty }) {
+  const { can } = useAdmin();
   const [params, setParams] = useSearchParams();
   const show = filters[params.get("show")] ? params.get("show") : "all";
   return (
     <>
-      <PageHead title={title}><Link to={add[0]} className="adm-btn"><Icon name="plus" />{add[1]}</Link></PageHead>
+      <PageHead title={title}>{can("orders.manage") && <Link to={add[0]} className="adm-btn"><Icon name="plus" />{add[1]}</Link>}</PageHead>
       <nav className="adm-tabs" aria-label="Filter">
         {Object.entries(filters).map(([key, [label, test]]) => <button key={key} type="button" aria-pressed={key === show} onClick={() => setParams(key === "all" ? {} : { show: key })}>{label} <small>{jobs.filter(test).length}</small></button>)}
       </nav>
@@ -42,7 +43,7 @@ export function Quotes() {
 }
 
 export function Projects() {
-  const { jobs } = useAdmin();
+  const { jobs, can } = useAdmin();
   const { busy, error, run } = useAction();
   const columns = [["Confirmed", ["confirmed", "accepted"]], ["In production", ["in_production"]], ["Ready", ["ready"]]];
   return (
@@ -58,7 +59,7 @@ export function Projects() {
                 <article key={j.code}>
                   <Link to={"/admin/jobs/" + j.code}><small>{j.code}</small><b>{describe(j).title}</b></Link>
                   <p>{j.customer} · {serviceOf(j).label}</p>
-                  <button type="button" className="adm-btn adm-btn--line" disabled={busy} onClick={() => run(() => change(j.code, { status: nextStatus(j) }))}>Move to {STATUSES[j.kind][nextStatus(j)]} <Icon name="arrow" /></button>
+                  {can("orders.manage") && <button type="button" className="adm-btn adm-btn--line" disabled={busy} onClick={() => run(() => change(j.code, { status: nextStatus(j) }))}>Move to {STATUSES[j.kind][nextStatus(j)]} <Icon name="arrow" /></button>}
                 </article>
               ))}
               {!list.length && <p className="adm-empty">Nothing here.</p>}
@@ -88,7 +89,7 @@ function PriceForm({ job }) {
 
 export function Job() {
   const { code } = useParams();
-  const { jobs, people } = useAdmin();
+  const { jobs, people, can } = useAdmin();
   const { busy, error, run } = useAction();
   const job = jobs.find((j) => j.code === code);
   if (!job) return <><PageHead title="Not found" /><p className="adm-empty">There is no order or quote with the number {code}.</p></>;
@@ -120,10 +121,11 @@ export function Job() {
         </Card>
         <div>
           <Card title="Status">
-            {!order && <PriceForm job={job} />}
-            <Field label="Status"><select value={job.status} disabled={busy} onChange={(e) => { const status = e.target.value; run(() => change(job.code, { status })); }}>{Object.entries(STATUSES[job.kind]).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
+            {!order && can("orders.manage") && <PriceForm job={job} />}
+            <Field label="Status"><select value={job.status} disabled={busy || !can("orders.manage")} onChange={(e) => { const status = e.target.value; run(() => change(job.code, { status })); }}>{Object.entries(STATUSES[job.kind]).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
             <Problem>{error}</Problem>
             <p className="adm-note">The customer sees this on their dashboard.</p>
+            {can("billing.create") && (isProject(job) || isFinished(job)) && <Link className="adm-btn adm-btn--line adm-job__bill" to={"/admin/billing/new?job=" + job.code}><Icon name="money" />Make a bill</Link>}
           </Card>
           <Card title="Customer">
             <dl className="adm-facts"><div><dt>Name</dt><dd>{customer ? <Link to={"/admin/customers/" + customer.key}>{job.customer}</Link> : job.customer}</dd></div><div><dt>Phone</dt><dd><a href={"tel:" + job.phone.replace(/[^\d+]/g, "")}>{job.phone}</a></dd></div></dl>
@@ -158,7 +160,7 @@ export function NewOrder() {
   const [lines, setLines] = useState([{ id: "", qty: 1 }]);
   const [delivery, setDelivery] = useState("pickup");
   const [problem, setProblem] = useState("");
-  useEffect(() => { get("/api/admin/products").then((a) => setProducts(a.products.filter((p) => p.active && p.inStock && p.price)), (e) => setProblem(e.message)); }, []);
+  useEffect(() => { get("/api/products").then((a) => setProducts(a.products.filter((p) => p.inStock && p.price)), (e) => setProblem(e.message)); }, []);
   const set = (i, fields) => setLines(lines.map((l, n) => (n === i ? { ...l, ...fields } : l)));
   const total = lines.reduce((n, l) => n + (products.find((p) => p.id === l.id)?.price ?? 0) * (l.qty || 0), 0);
   const submit = async (e) => {

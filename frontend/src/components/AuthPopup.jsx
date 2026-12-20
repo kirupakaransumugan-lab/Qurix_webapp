@@ -43,7 +43,7 @@ function AuthForm({ registering }) {
     try {
       const who = await (registering ? register({ ...fields, terms: terms === "on" }) : login(fields));
       setPopup(null);
-      if (!/^\/(account|admin)/.test(pathname)) navigate(who.role === "admin" ? "/admin" : "/account");   // a link to one order still opens that order
+      if (!/^\/(account|admin)/.test(pathname)) navigate(who.role !== "user" ? "/admin" : "/account");   // a link to one order still opens that order
     } catch (err) {
       setError(err.message);
       setSending(false);

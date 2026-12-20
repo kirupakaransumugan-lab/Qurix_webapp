@@ -30,7 +30,7 @@ Try every request at http://localhost:3001/docs
 | `GET /api/account/designs/{id}` | Downloads a file they uploaded |
 | `PATCH /api/auth/me`, `POST /api/auth/password` | Changes your own name or password |
 | `GET /api/services` | The services customers can ask for right now |
-| `/api/admin/...` | The admin panel, admins only. Every request is listed at `/docs` |
+| `/api/admin/...` | The admin panel: main admins, and 2nd admins for what they're allowed. Every request is listed at `/docs` |
 
 ## Admins
 
@@ -41,14 +41,34 @@ UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 ```
 
 Log out and in again, and you land in the admin panel (`/admin`). Other admins are added there, under Users.
+
+| Role | Can do |
+|---|---|
+| `admin` (Main admin) | Everything, and gives others access |
+| `staff` (2nd admin) | Only what is ticked for them under Users, e.g. billing only |
+| `user` (Customer) | Nothing in the panel |
+
+- The list of permissions is in `app/access.py`. The server checks it on every request; the panel only hides what isn't allowed.
+- **New admin request?** It's for main admins only until you put `@allow("...")` under its `@router...` line. Add it to the list in `tests/test_access.py` too, or the tests fail.
+- Changing someone's access needs the main admin's own password and logs that person out everywhere.
+- Admins and 2nd admins are logged out after 12 hours.
+- Recent activity keeps who did what. Only main admins see it.
 Postman works too: `POST /api/auth/login` first (it keeps the cookie), then any `/api/admin/...` request.
 
 ## How the panel counts
 
 - **Orders**: shop orders, plus quotes the customer accepted. Before that they are under Quotes.
 - **Active projects**: confirmed or accepted, in production, or ready.
-- **Revenue**: every confirmed order and accepted quote, on the day it was ordered, before delivery and discounts. Payments aren't tracked.
+- **Revenue**: every confirmed order and accepted quote, on the day it was ordered, before delivery and discounts. Money actually received is under Billing.
 - **Customers**: everyone who ordered, asked for a quote, registered, or was added by hand, matched by account and phone number.
+
+## Billing
+
+- Confirmed orders and accepted quotes can be billed once; their items and prices come from the database. Other work can be typed in.
+- A saved bill or payment is never edited or deleted, only cancelled with a reason. Don't change these tables by hand either.
+- A payment can't be more than what is left to pay.
+- An order with a bill can't be cancelled or get another price until its bill is cancelled.
+- Numbers go up by one without gaps: INV-00001, INV-00002...
 
 ## Everyday jobs
 

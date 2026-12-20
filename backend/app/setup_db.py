@@ -17,6 +17,10 @@ UPGRADES = [
     ("quotes", "price", "decimal", "ALTER TABLE quotes ADD COLUMN price DECIMAL(12,2) NULL AFTER notes"),
     ("products", "offer_price", "decimal", "ALTER TABLE products ADD COLUMN offer_price DECIMAL(10,2) NULL AFTER price"),
     ("products", "offer_ends", "date", "ALTER TABLE products ADD COLUMN offer_ends DATE NULL AFTER offer_price"),
+    ("users", "role", "staff", "ALTER TABLE users MODIFY role ENUM('user','admin','staff') NOT NULL DEFAULT 'user'"),
+    ("activity", "kind", "access", "ALTER TABLE activity MODIFY kind ENUM('order','quote','update','customer','billing','access') NOT NULL"),
+    ("activity", "actor_id", "int", "ALTER TABLE activity ADD COLUMN actor_id INT NULL AFTER message,"
+     " ADD FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL"),
 ]
 
 

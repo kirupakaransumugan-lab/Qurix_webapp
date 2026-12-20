@@ -11,7 +11,7 @@ export const isQuote = (j) => !isOrder(j);
 export const isProject = (j) => STARTED.includes(j.status);              // being worked on now
 export const isFinished = (j) => FINISHED.includes(j.status);
 export const isNew = (j) => j.status === "new";                          // waiting for an answer from us
-// Revenue = confirmed work, on the day it was ordered. Payments aren't tracked yet.
+// Revenue = confirmed work, on the day it was ordered. Money received is under Billing.
 export const revenueOf = (j) => (isProject(j) || isFinished(j) ? valueOf(j) ?? 0 : 0);
 export const valueOf = (j) => j.subtotal ?? j.price ?? null;
 
