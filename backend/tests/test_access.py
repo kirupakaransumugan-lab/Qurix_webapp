@@ -96,6 +96,14 @@ def test_bad_billing_is_refused(client, as_user, path, body):
     assert client.post("/api/admin/billing/" + path, json=body).status_code == 400
 
 
+def test_safety_headers_and_hidden_docs(client):
+    r = client.get("/api/health")
+    assert r.headers["x-frame-options"] == "DENY" and r.headers["x-content-type-options"] == "nosniff"
+    assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
+    assert client.get("/docs").status_code == 404 and client.get("/openapi.json").status_code == 404   # the test client isn't local
+    assert client.get("/nothing").headers["x-frame-options"] == "DENY"
+
+
 def test_bill_totals():
     items = read_items([{"name": "Gate", "qty": "2", "price": "1500.50"}, {"name": "Paint", "qty": 1, "price": 99}])
     assert totals(items, Decimal(500), Decimal(100)) == (Decimal("3100.00"), Decimal("3500.00"))

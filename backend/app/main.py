@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from .limits import BodyLimit
+from .limits import BodyLimit, Protect
 from .routes import account, admin, admin_billing, admin_offers, admin_products, auth, orders, products, quotes
 
 log = logging.getLogger("uvicorn.error")
@@ -17,6 +17,7 @@ DB_DOWN = {2003, 2006, 2013, 1040, 1044, 1045, 1049}
 
 app = FastAPI(title="Qurix API")
 app.add_middleware(BodyLimit)
+app.add_middleware(Protect)   # outermost, so error answers get the headers too
 for module in (products, orders, quotes, auth, account, admin, admin_products, admin_offers, admin_billing):
     app.include_router(module.router)
 products.PHOTOS.mkdir(parents=True, exist_ok=True)   # inside uploads/, where quote files go

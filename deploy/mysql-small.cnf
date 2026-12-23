@@ -1,0 +1,6 @@
+# MySQL settings for a 2 GB server. Copy to /etc/mysql/mysql.conf.d/zz-qurix.cnf (see deploy/README.md).
+[mysqld]
+bind-address = 127.0.0.1        # only programs on this server can reach the database
+performance_schema = OFF        # saves about 200 MB of memory; it's only for tuning big databases
+max_connections = 50            # the shop opens one short connection per request
+innodb_buffer_pool_size = 256M

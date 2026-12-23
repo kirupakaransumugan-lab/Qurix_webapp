@@ -1,0 +1,29 @@
+# Keeps the API running, and starts it again after a crash or a restart of the server.
+# Copy to /etc/systemd/system/qurix-api.service (see deploy/README.md).
+[Unit]
+Description=Qurix API (FastAPI)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+User=qurix
+Group=qurix
+WorkingDirectory=/opt/qurix/backend
+# One process only: the rate limits and the "one model at a time" rule live in its memory
+ExecStart=/opt/qurix/backend/.venv/bin/python -m app
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+# If a huge model uses too much memory, only the API is stopped (and restarted), never MySQL
+MemoryMax=1200M
+
+# The API can only write to uploads/, can't see /home, and can't gain extra rights
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/qurix/backend/uploads
+
+[Install]
+WantedBy=multi-user.target

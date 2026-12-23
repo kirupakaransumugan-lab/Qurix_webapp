@@ -1,0 +1,3 @@
+# Linux reads these files on the server: keep Linux line endings even on Windows
+deploy/** text eol=lf
+*.sh text eol=lf

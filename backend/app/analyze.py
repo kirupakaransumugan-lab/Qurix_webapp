@@ -42,7 +42,10 @@ def analyze(path: Path, file_type: str) -> dict:
     mesh = load_mesh(path, file_type)
     size = [float(s) for s in mesh.extents]
     if mesh.is_watertight and not mesh.is_winding_consistent:
-        mesh.fix_normals()
+        try:
+            mesh.fix_normals()
+        except Exception:   # some repairs need scipy, which isn't installed: report gaps instead of failing
+            pass
     closed = bool(mesh.is_volume or (mesh.is_watertight and mesh.is_winding_consistent))
     # Sorted, so a long thin part counts as fitting when it only needs turning
     fits = all(s <= b for s, b in zip(sorted(size), sorted(BUILD_MM)))

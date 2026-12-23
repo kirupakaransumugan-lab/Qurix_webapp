@@ -1,0 +1,7 @@
+# Nightly backup. Copy to /etc/cron.d/qurix-backup (see deploy/README.md).
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+# Your private S3 bucket's name. Leave empty to keep backups on this server only.
+BUCKET=
+
+# 21:00 server time (UTC) is 02:30 in Sri Lanka. Messages go to: journalctl -t qurix-backup
+0 21 * * * root bash /opt/qurix/deploy/backup.sh 2>&1 | systemd-cat -t qurix-backup

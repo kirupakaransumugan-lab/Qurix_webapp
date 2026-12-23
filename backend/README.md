@@ -13,7 +13,9 @@ Run:
     .venv\Scripts\python -m app               # http://localhost:3001, add --reload while changing code
     .venv\Scripts\python -m pytest
 
-Try every request at http://localhost:3001/docs
+Try every request at http://localhost:3001/docs (it only opens on the computer the server runs on)
+
+Putting it online: see [deploy/README.md](../deploy/README.md).
 
 ## API
 

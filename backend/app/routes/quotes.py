@@ -19,7 +19,7 @@ router = APIRouter()
 UPLOADS = Path(__file__).parents[2] / "uploads"
 check_limit = RateLimit(30, 10, "Too many uploads. Please wait a few minutes and try again.")
 send_limit = RateLimit(20, 60, "Too many requests. Please wait a while, or message us on WhatsApp.")
-busy = asyncio.Semaphore(2)   # big models use a lot of memory, so measure two at a time
+busy = asyncio.Semaphore(1)   # big models use a lot of memory, so measure one at a time (fits a 2 GB server)
 
 
 @router.post("/api/quotes/analyze", dependencies=[Depends(check_limit)])
