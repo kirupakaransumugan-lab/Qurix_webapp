@@ -37,7 +37,7 @@ html:has(.auth[open]){overflow:hidden}
 .auth__go svg{font-size:1.6rem}
 .auth__or{display:flex;align-items:center;gap:1.5rem;margin:1.125rem 0 .875rem;color:#b9c0ca;font-size:.95rem}
 .auth__or::before,.auth__or::after{content:"";flex:1;height:1px;background:rgba(160,185,215,.4)}
-.auth__others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.auth__others{display:grid;gap:1rem}
 .auth__others button{display:flex;align-items:center;justify-content:center;gap:.875rem;min-height:3.125rem;border:1px solid rgba(160,185,215,.34);border-radius:.875rem;font-weight:500;opacity:.6;cursor:not-allowed}
 .auth__others svg{font-size:1.6rem}
 .auth__google{min-height:3.125rem;display:grid;place-items:center;overflow:hidden;border-radius:.875rem;color-scheme:normal}

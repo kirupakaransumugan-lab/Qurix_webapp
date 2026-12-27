@@ -500,7 +500,6 @@ export const STRINGS = {
     login: { en: "Log In", ta: "லொகின்" },
     orSignUp: { en: "or sign up with", ta: "அல்லது இதால ரெஜிஸ்டர் செய்ய" },
     orLogIn: { en: "or log in with", ta: "அல்லது இதால லொகின் செய்ய" },
-    soon: { en: "GitHub is coming soon", ta: "GitHub கெதியா வரும்" },
     googleAgreeA: { en: "Continuing with Google means you agree to the ", ta: "Google ஆல தொடர்ந்தா, " },
     googleAgreeB: { en: ".", ta: " இரண்டுக்கும் சம்மதிக்கிறீங்கள்." },
     haveAccount: { en: "Already have an account? ", ta: "ஏற்கனவே அக்கவுண்ட் இருக்கா? " },

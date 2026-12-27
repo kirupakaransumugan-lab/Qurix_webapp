@@ -45,7 +45,7 @@ function GoogleButton({ registering, onAnswer, onError }) {
           });
           window.google.accounts.id.renderButton(box.current, {
             theme: "filled_black", size: "large", shape: "pill", text: registering ? "signup_with" : "continue_with",
-            width: Math.min(box.current.offsetWidth || 240, 400), locale: lang,
+            width: Math.min((box.current.offsetWidth || 260) - 20, 400), locale: lang,   // Google's frame adds 10px on each side
           });
         });
       })
@@ -238,11 +238,6 @@ function AuthForm({ registering }) {
         <p className="auth__or">{t(registering ? "auth.orSignUp" : "auth.orLogIn")}</p>
         <div className="auth__others">
           <GoogleButton registering={registering} onAnswer={answered} onError={setError} />
-          {/* Off until a GitHub app exists */}
-          <button type="button" disabled title={t("auth.soon")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" stroke="none" fill="currentColor"><path d="M12 1.500a10.500 10.500 0 0 0-3.300 20.500c.5.1.7-.2.7-.5v-1.800c-2.900.6-3.500-1.400-3.500-1.400-.5-1.200-1.200-1.500-1.200-1.500-1-.7.1-.7.1-.7 1 .1 1.600 1.100 1.600 1.100.9 1.600 2.500 1.100 3.100.9.1-.7.4-1.100.7-1.400-2.300-.3-4.800-1.200-4.800-5.200 0-1.100.4-2.100 1.100-2.800-.1-.3-.5-1.300.1-2.800 0 0 .9-.3 2.900 1.100a10 10 0 0 1 5.200 0c2-1.400 2.900-1.100 2.900-1.100.6 1.500.2 2.500.1 2.800.7.7 1.100 1.700 1.100 2.800 0 4-2.500 4.900-4.800 5.200.4.300.7 1 .7 1.900v2.900c0 .3.200.6.7.5A10.500 10.500 0 0 0 12 1.500z" /></svg>
-            GitHub
-          </button>
         </div>
         <p className="auth__soon">{t("auth.googleAgreeA")}<Link to="/terms" target="_blank">{t("auth.terms")}</Link>{t("auth.agreeB")}<Link to="/privacy" target="_blank">{t("auth.privacy")}</Link>{t("auth.googleAgreeB")}</p>
         <p className="auth__swap">{registering ? <>{t("auth.haveAccount")}<button type="button" onClick={() => setPopup("login")}>{t("auth.login")}</button></> : <>{t("auth.newHere")}<button type="button" onClick={() => setPopup("register")}>{t("auth.createLink")}</button></>}</p>
