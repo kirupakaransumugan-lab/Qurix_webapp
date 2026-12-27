@@ -17,6 +17,6 @@ def client(monkeypatch, tmp_path):
     for module in (account, admin, admin_billing, admin_offers, admin_products, auth, orders, products, quotes):
         monkeypatch.setattr(module, "connect", no_database)
     monkeypatch.setattr(quotes, "UPLOADS", tmp_path)
-    for rate in (orders.limit, quotes.check_limit, quotes.send_limit, auth.login_limit, auth.register_limit, admin.access_limit):
+    for rate in (orders.limit, quotes.check_limit, quotes.send_limit, auth.login_limit, auth.register_limit, auth.code_limit, admin.access_limit):
         rate.seen.clear()
     return TestClient(app, raise_server_exceptions=False)

@@ -1,6 +1,12 @@
 # Qurix backend
 
-Python + FastAPI + MySQL. Settings come from `backend/.env` (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`).
+Python + FastAPI + MySQL. Settings come from `backend/.env`:
+
+| Setting | What it is |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | The MySQL database |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | The mailbox that sends the 6-digit login codes, e.g. `no-reply@qurix.lk` on `mail.qurix.lk`, port `465` (or `587`). Without these nobody can log in or register: no code can be sent |
+| `GOOGLE_CLIENT_ID` | The "Continue with Google" button (a Web client id from Google Cloud). Leave it out and the button stays greyed out |
 
 Set up once, from the `backend` folder:
 
@@ -25,8 +31,11 @@ Putting it online: see [deploy/README.md](../deploy/README.md).
 | `POST /api/orders` | Saves an order. Names and prices always come from the database |
 | `POST /api/quotes` | Saves a quote request and its files |
 | `POST /api/quotes/analyze?type=stl` | Measures a 3D model |
-| `POST /api/auth/register` | Creates a normal user and logs them in |
-| `POST /api/auth/login`, `/logout` | Logs in or out, using a cookie |
+| `POST /api/auth/register` | Emails a 6-digit code. The normal user is made, and logged in, once the code is typed in |
+| `POST /api/auth/login` | Checks the password, then emails a code. Customers on a browser they chose to remember are logged in at once; admins always get a code |
+| `POST /api/auth/code`, `/code/resend` | Types in the emailed code (5 tries, 10 minutes, once), or asks for a new one (once a minute, 5 an hour per email) |
+| `POST /api/auth/google`, `GET /api/auth/config` | "Continue with Google": customers are logged in at once, admins get a code too. An account with the same email is linked |
+| `POST /api/auth/logout` | Logs out |
 | `GET /api/auth/me` | Who is logged in |
 | `GET /api/account` | The customer's own orders and quote requests, for the dashboard |
 | `GET /api/account/designs/{id}` | Downloads a file they uploaded |

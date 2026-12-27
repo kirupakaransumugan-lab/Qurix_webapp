@@ -19,6 +19,8 @@ UPGRADES = [
     ("products", "offer_ends", "date", "ALTER TABLE products ADD COLUMN offer_ends DATE NULL AFTER offer_price"),
     ("users", "role", "staff", "ALTER TABLE users MODIFY role ENUM('user','admin','staff') NOT NULL DEFAULT 'user'"),
     ("activity", "kind", "access", "ALTER TABLE activity MODIFY kind ENUM('order','quote','update','customer','billing','access') NOT NULL"),
+    ("users", "email_verified_at", "datetime", "ALTER TABLE users ADD COLUMN email_verified_at DATETIME NULL AFTER password_hash"),
+    ("users", "google_sub", "varchar", "ALTER TABLE users ADD COLUMN google_sub VARCHAR(255) NULL UNIQUE AFTER email_verified_at"),
     ("activity", "actor_id", "int", "ALTER TABLE activity ADD COLUMN actor_id INT NULL AFTER message,"
      " ADD FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL"),
 ]

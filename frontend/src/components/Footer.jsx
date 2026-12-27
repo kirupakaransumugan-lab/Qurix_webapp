@@ -18,7 +18,7 @@ export default function Footer() {
       <div><h4>{t("footer.talk")}</h4><p className="muted">{t("footer.langs")}<br/>{t("footer.hours")}</p><a href={WHATSAPP_URL} target="_blank" rel="noopener">{PHONE}</a><a href={"mailto:" + EMAIL}>{EMAIL}</a><a href={WHATSAPP_URL} target="_blank" rel="noopener" className="btn btn--grad btn--sm">{t("footer.whatsapp")}</a></div>
     </div>
     {!onDashboard && <div className="footer__word" aria-hidden="true">qurix</div>}
-    <div className="container footer__bottom"><span>© 2026 Qurix Designers And Makers</span><span>{t("brand.place")}</span></div>
+    <div className="container footer__bottom"><span>© 2026 Qurix Designers And Makers</span><span className="footer__legal"><Link to="/privacy">{t("pages.privacy")}</Link><Link to="/terms">{t("pages.terms")}</Link></span><span>{t("brand.place")}</span></div>
   </footer>
   );
 }

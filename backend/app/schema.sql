@@ -23,7 +23,9 @@ CREATE TABLE IF NOT EXISTS users (
   id                INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name              VARCHAR(100) NOT NULL,
   email             VARCHAR(254) NOT NULL UNIQUE,              -- always lower case
-  password_hash     VARCHAR(255) NOT NULL,
+  password_hash     VARCHAR(255) NOT NULL,                      -- Google-only accounts get a random one nobody knows
+  email_verified_at DATETIME     NULL,                          -- UTC; set once a code sent to the email was typed in, or Google confirmed it
+  google_sub        VARCHAR(255) NULL UNIQUE,                   -- Google's own id for the person, once they used "Continue with Google"
   role              ENUM('user','admin','staff') NOT NULL DEFAULT 'user',   -- staff = a second admin, see staff_permissions
   terms_accepted_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -186,6 +188,35 @@ CREATE TABLE IF NOT EXISTS quote_files (
 
 -- Who is logged in. Only a hash of each token is kept, so a copy of this table can't be used to log in
 CREATE TABLE IF NOT EXISTS sessions (
+  token_hash CHAR(64)  NOT NULL PRIMARY KEY,
+  user_id    INT       NOT NULL,
+  expires_at DATETIME  NOT NULL,                               -- UTC
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
+
+-- A 6-digit code sent by email: to finish a login, a new account, a Google login for admins, or a new password.
+-- The browser holds the challenge in a cookie; only hashes are kept, so a copy of this table can't be used.
+CREATE TABLE IF NOT EXISTS login_codes (
+  id             INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  challenge_hash CHAR(64)     NOT NULL UNIQUE,
+  code_hash      CHAR(64)     NOT NULL,                        -- sha256 of the challenge and the code together
+  purpose        ENUM('login','register','google','reset') NOT NULL,
+  user_id        INT          NULL,                            -- empty for a new account, made only once the code is right
+  email          VARCHAR(254) NOT NULL,
+  name           VARCHAR(100) NULL,                            -- new accounts only
+  password_hash  VARCHAR(255) NULL,                            -- new accounts only
+  attempts       TINYINT      NOT NULL DEFAULT 0,
+  sends          TINYINT      NOT NULL DEFAULT 1,
+  sent_at        DATETIME     NOT NULL,                        -- UTC, the last time this code was emailed
+  expires_at     DATETIME     NOT NULL,                        -- UTC
+  used_at        DATETIME     NULL,                            -- kept for a day, so the limits per email still count it
+  created_at     DATETIME     NOT NULL,                        -- UTC
+  INDEX (email, created_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
+
+-- Browsers a customer ticked "Remember this browser" on. Admins are never remembered.
+CREATE TABLE IF NOT EXISTS trusted_browsers (
   token_hash CHAR(64)  NOT NULL PRIMARY KEY,
   user_id    INT       NOT NULL,
   expires_at DATETIME  NOT NULL,                               -- UTC

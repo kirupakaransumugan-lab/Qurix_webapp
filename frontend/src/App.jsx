@@ -13,6 +13,7 @@ import { useLang } from "./lib/lang.jsx";
 
 // Downloaded only when someone opens it, so customers never load the admin panel
 const Admin = lazy(() => import("./pages/admin/Admin.jsx"));
+const Legal = lazy(() => import("./pages/Legal.jsx"));   // long text that few visitors open
 
 // React Router doesn't scroll by itself: go to the #section, or to the top of a new page.
 function ScrollToHash() {
@@ -47,8 +48,8 @@ export default function App() {
           <Route path="details" element={<Details />} />
         </Route>
         <Route path="/admin/*" element={<Suspense fallback={<main className="container page"><p className="muted" role="status">Loading…</p></main>}><Admin /></Suspense>} />
-        <Route path="/terms" element={<Placeholder title={t("pages.terms")} />} />
-        <Route path="/privacy" element={<Placeholder title={t("pages.privacy")} />} />
+        <Route path="/terms" element={<Suspense fallback={null}><Legal doc="terms" /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={null}><Legal doc="privacy" /></Suspense>} />
         <Route path="*" element={<Placeholder title={t("pages.notFound")} note={t("pages.notFoundNote")} />} />
       </Routes>
       {!inAdmin && <Footer />}

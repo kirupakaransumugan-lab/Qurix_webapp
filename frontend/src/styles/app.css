@@ -1,6 +1,18 @@
 /* Additions for the React app. The original design lives in style.css. */
 .page{min-height:80vh;display:grid;align-content:center;justify-items:start;gap:20px;padding-block:140px 80px}
 
+/* Privacy Policy and Terms: long text, so top-aligned and at a readable width */
+.legal{max-width:46rem;padding-block:140px 80px;color:var(--muted);line-height:1.7}
+.legal h1{color:var(--text);font-size:clamp(2rem,4.6vw,3.2rem);font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.legal h2{color:var(--text);font-size:1.25rem;font-weight:600;letter-spacing:0;line-height:1.3;margin:2.25rem 0 .75rem}
+.legal p,.legal li{margin-bottom:.75rem}
+.legal ul{padding-left:1.25rem;list-style:disc}
+.legal a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.legal__date{color:var(--dim);font-size:.9rem;margin:.75rem 0 2rem}
+.legal__other{margin-top:3rem}
+.footer__legal{display:flex;gap:16px}
+.footer__legal a:hover{color:var(--text)}
+
 /* ===== Big screens =====
    Sizes are in rem, so growing the base font scales the whole design together.
    Nothing changes up to 1600px wide; after that: 1920 -> ~18px, 2560 -> ~23px, 3840 -> 32px.

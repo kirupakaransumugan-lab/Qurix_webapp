@@ -105,6 +105,19 @@ DB_PASSWORD=the_password_from_step_4
 DB_NAME=qurix
 ```
 
+Then the mailbox that sends the 6-digit login codes, and the Google button (see section 12 for where they come from):
+
+```
+SMTP_HOST=mail.yourdomain.lk
+SMTP_PORT=465
+SMTP_USER=no-reply@yourdomain.lk
+SMTP_PASSWORD=the_mailbox_password
+MAIL_FROM=no-reply@yourdomain.lk
+GOOGLE_CLIENT_ID=the_web_client_id.apps.googleusercontent.com
+```
+
+**Without the SMTP lines nobody can log in, not even an admin:** every login needs an emailed code.
+
 Save with Ctrl+O, Enter, Ctrl+X. Then:
 
 ```bash
@@ -210,6 +223,34 @@ Now make your real admin account: register on the site, then:
 ```bash
 sudo mysql qurix -e "UPDATE users SET role = 'admin' WHERE email = 'your@email';"
 ```
+
+## 12. Login codes, Google and request limits
+
+**The mailbox (cPanel of the domain's email host).** Email → Email Accounts → Create: `no-reply@yourdomain.lk`.
+Its "Connect Devices" page shows the server name and port (465). Check Email → Email Deliverability: SPF and DKIM
+should be valid, or the codes land in spam. Test from the server that the mail server answers on 465:
+
+```bash
+openssl s_client -connect mail.yourdomain.lk:465 -servername mail.yourdomain.lk </dev/null | openssl x509 -noout -subject -ext subjectAltName
+```
+
+The certificate must name `mail.yourdomain.lk` (or `*.yourdomain.lk`). Send yourself a real code before relying on it.
+
+**Google** (in the business's own Google account): console.cloud.google.com → new project → APIs & Services →
+OAuth consent screen (External, app name, support email, authorized domain `yourdomain.lk`) → Credentials →
+Create OAuth client ID → Web application → Authorized JavaScript origins: `https://yourdomain.lk` and, for the PC,
+`http://localhost:5173`. No redirect URI and no client secret are needed: only the client ID goes in `.env`.
+
+**Request limits in nginx.** The zone must exist before the site file can use it:
+
+```bash
+sudo cp /opt/qurix/deploy/nginx-limits.conf /etc/nginx/conf.d/qurix-limits.conf
+sudo nano /etc/nginx/sites-available/qurix
+```
+
+Don't copy `nginx-qurix.conf` over the live file again: that would remove certbot's HTTPS part. Instead, in the
+`listen 443` part, add the two `limit_req` lines to `location /api/`, and the `location /api/images/` block, as they
+are in `deploy/nginx-qurix.conf`. Then `sudo nginx -t && sudo systemctl reload nginx`.
 
 ---
 

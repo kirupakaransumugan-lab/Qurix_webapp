@@ -8,7 +8,10 @@ async function request(url, options) {
   }
   const answer = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = new Error(answer.error ?? "Something went wrong. Please try again, or message us on WhatsApp.");
+    // 429 without a message comes from the web server's own limit, before the API
+    const fallback = res.status === 429 ? "Too many requests at once. Please wait a moment and try again."
+      : "Something went wrong. Please try again, or message us on WhatsApp.";
+    const error = new Error(answer.error ?? fallback);
     throw Object.assign(error, { status: res.status });
   }
   return answer;

@@ -21,12 +21,23 @@ export function AuthProvider({ children }) {
     return () => { clearTimeout(slow); ac.abort(); };
   }, []);
 
-  const register = async (fields) => { const { user: who } = await post("/api/auth/register", fields); setUser(who); return who; };
-  const login = async (fields) => { const { user: who } = await post("/api/auth/login", fields); setUser(who); return who; };
+  // Each answers either { user } (logged in) or { code: "sent", to, minutes } (type the emailed code next)
+  const answer = (got) => { if (got.user) setUser(got.user); return got; };
+  const register = async (fields) => answer(await post("/api/auth/register", fields));
+  const login = async (fields) => answer(await post("/api/auth/login", fields));
+  const google = async (credential) => answer(await post("/api/auth/google", { credential }));
+  const enterCode = async (code, remember) => answer(await post("/api/auth/code", { code, remember }));
+  const resendCode = () => post("/api/auth/code/resend", {});
+  const forgot = (email) => post("/api/auth/forgot", { email });   // always { code: "sent" }, even for an unknown email
+  const resetPassword = async (code, password) => answer(await post("/api/auth/reset", { code, password }));
   const logout = async () => { await post("/api/auth/logout", {}); setUser(null); };
   const rename = async (name) => setUser((await send("PATCH", "/api/auth/me", { name })).user);
   const expired = () => setUser(null);        // the server says the login is over
-  return <AuthContext.Provider value={{ user, register, login, logout, rename, expired, popup, setPopup }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, register, login, google, enterCode, resendCode, forgot, resetPassword, logout, rename, expired, popup, setPopup }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export const useAuth = () => useContext(AuthContext);

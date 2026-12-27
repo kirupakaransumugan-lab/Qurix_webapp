@@ -40,6 +40,11 @@ html:has(.auth[open]){overflow:hidden}
 .auth__others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .auth__others button{display:flex;align-items:center;justify-content:center;gap:.875rem;min-height:3.125rem;border:1px solid rgba(160,185,215,.34);border-radius:.875rem;font-weight:500;opacity:.6;cursor:not-allowed}
 .auth__others svg{font-size:1.6rem}
+.auth__google{min-height:3.125rem;display:grid;place-items:center;overflow:hidden;border-radius:.875rem;color-scheme:normal}
+.auth__note{color:#9be7b0;font-size:.92rem}
+.auth__forgot{justify-self:end;min-height:44px;padding:0 .25rem;margin-top:-.375rem;font-size:.9rem;color:var(--cy)}
+.auth__forgot:hover{text-decoration:underline;text-underline-offset:3px}
+.auth__wait{color:#a3abb6;font-variant-numeric:tabular-nums}
 .auth__soon{margin-top:.5rem;font-size:.82rem;color:#a3abb6}
 .auth__swap{margin-top:1rem;color:#c3cad4}
 .auth__swap button{padding:.625rem .375rem;font-weight:600}
