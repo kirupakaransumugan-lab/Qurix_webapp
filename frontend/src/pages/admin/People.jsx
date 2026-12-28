@@ -1,3 +1,4 @@
+import { phoneInput, PHONE_EN } from "../../lib/checks.js";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AREAS, BILLING_ONLY, PERMISSIONS, ROLES, toggle } from "../../lib/access.js";
@@ -56,7 +57,7 @@ export function NewCustomer() {
       <Card>
         <form className="adm-form" onSubmit={submit}>
           <Field label="Name" name="name" required minLength="2" maxLength="100" autoComplete="off" />
-          <Field label="Phone" name="phone" type="tel" required maxLength="20" autoComplete="off" />
+          <Field label="Phone" name="phone" required {...phoneInput(PHONE_EN)} autoComplete="off" />
           <Field label="Email (optional)" name="email" type="email" maxLength="254" autoComplete="off" />
           <Field label="Note (optional, only admins see it)"><textarea name="note" rows="3" maxLength="1000" /></Field>
           <Problem>{error}</Problem>

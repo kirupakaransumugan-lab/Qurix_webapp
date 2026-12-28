@@ -15,7 +15,7 @@ from ..access import ANY, may
 from ..db import connect
 from ..limits import RateLimit
 from ..projects import ACTOR, log
-from ..validation import UserError, email, new_password, text
+from ..validation import UserError, email, new_password, text, person_name
 
 router = APIRouter()
 server_log = logging.getLogger("uvicorn.error")
@@ -190,7 +190,7 @@ def config():
 def register(request: Request, response: Response, body: dict = Body()):
     """Body: { name, email, password, terms: true }. Nothing is made yet: a code goes to the email, and the account
     is made once it's typed in (POST /api/auth/code). So nobody can open an account with someone else's email."""
-    name = text(body.get("name"), "your name", shortest=2, longest=100, required=True)
+    name = person_name(body.get("name"))
     address = email(body.get("email"))
     password = new_password(body.get("password"))
     if body.get("terms") is not True:
@@ -410,7 +410,7 @@ def me(user: dict | None = Depends(find_user)):
 @router.patch("/api/auth/me")
 def rename(body: dict = Body(), user: dict = Depends(require_user)):
     """Body: { name }"""
-    name = text(body.get("name"), "your name", shortest=2, longest=100, required=True)
+    name = person_name(body.get("name"))
     with connect() as cur:
         cur.execute("UPDATE users SET name = %s WHERE id = %s", [name, user["id"]])
     return {"user": user | {"name": name}}

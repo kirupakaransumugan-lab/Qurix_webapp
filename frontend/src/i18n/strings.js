@@ -460,6 +460,21 @@ export const STRINGS = {
     badges: { en: {}, ta: { New: "புதுசு", Popular: "பிரபலம்", Sale: "சேல்" } },
   },
 
+  gallery: {
+    open: { en: "See photos and videos of {name}", ta: "{name} இன் படங்களையும் வீடியோக்களையும் பாருங்கள்" },
+    close: { en: "Close", ta: "மூடுக" },
+    prev: { en: "Previous", ta: "முந்தையது" },
+    next: { en: "Next", ta: "அடுத்தது" },
+    photo: { en: "Photo {n}", ta: "படம் {n}" },
+    video: { en: "Video {n}", ta: "வீடியோ {n}" },
+  },
+
+  checks: {
+    phone_chars: { en: "Please use only numbers in your phone number, for example 077 123 4567.", ta: "போன் நம்பரில் இலக்கங்களை மட்டும் பயன்படுத்துங்கள், உதாரணமாக 077 123 4567." },
+    phone_format: { en: "Please check your phone number, for example 077 123 4567 or +94 77 123 4567.", ta: "உங்கள் போன் நம்பரைச் சரிபாருங்கள், உதாரணமாக 077 123 4567 அல்லது +94 77 123 4567." },
+    name: { en: "Please use letters only in your name, without numbers or symbols.", ta: "உங்கள் பெயரில் எழுத்துகளை மட்டும் பயன்படுத்துங்கள்; இலக்கங்களோ குறியீடுகளோ வேண்டாம்." },
+  },
+
   cart: {
     title: { en: "Your cart", ta: "உங்கள் கார்ட்" },
     empty: { en: "Your cart is empty.", ta: "உங்கட கார்ட் காலியா இருக்கு." },
@@ -482,6 +497,10 @@ export const STRINGS = {
     order: { en: "Order", ta: "ஓடர்" },
     lastStep: { en: "Last step: send it to us on WhatsApp, and we'll confirm delivery, discount and payment.", ta: "கடைசி ஸ்டெப்: இதை WhatsApp இல எங்களுக்கு அனுப்புங்கோ — டெலிவரி, டிஸ்கவுண்ட், காசு எல்லாம் உறுதிப்படுத்துவம்." },
     sendWhatsapp: { en: "Send order on WhatsApp", ta: "ஓடரை WhatsApp இல அனுப்புங்கோ" },
+    needAccountH: { en: "Log in to place your order", ta: "ஓடர் செய்ய லொகின் செய்யுங்கள்" },
+    needAccountP: { en: "You need a Qurix account to buy. Your cart is saved, so after you log in or register you can finish your order right here, and follow it in your account.", ta: "பொருட்களை வாங்க Qurix அக்கவுண்ட் தேவை. உங்கள் கார்ட் சேமிக்கப்பட்டுள்ளது; லொகின் அல்லது ரெஜிஸ்டர் செய்த பின் இங்கேயே ஓடரை முடித்து, உங்கள் அக்கவுண்டில் அதைப் பின்தொடரலாம்." },
+    login: { en: "Log in", ta: "லொகின்" },
+    register: { en: "Create an account", ta: "அக்கவுண்ட் உருவாக்குங்கள்" },
   },
 
   auth: {

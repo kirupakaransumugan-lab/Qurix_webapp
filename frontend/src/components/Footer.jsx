@@ -25,7 +25,6 @@ export default function Footer() {
       <div><h4>{t("footer.company")}</h4><Link to="/#process">{t("nav.process")}</Link><Link to="/shop">Q Store</Link><Link to="/#about">{t("nav.about")}</Link><Link to="/#faq">{t("nav.faq")}</Link></div>
       <div><h4>{t("footer.talk")}</h4><p className="muted">{t("footer.langs")}<br/>{t("footer.hours")}</p><a href={WHATSAPP_URL} target="_blank" rel="noopener">{PHONE}</a><a href={"mailto:" + EMAIL}>{EMAIL}</a><a href={FACEBOOK_URL} target="_blank" rel="noopener" className="footer__icon"><FacebookIcon />{t("footer.facebook")}</a><a href={MAPS_URL} target="_blank" rel="noopener" className="footer__icon"><PinIcon />{t("footer.map")}</a><a href={WHATSAPP_URL} target="_blank" rel="noopener" className="btn btn--grad btn--sm">{t("footer.whatsapp")}</a></div>
     </div>
-    {!onDashboard && <div className="footer__word" aria-hidden="true">qurix</div>}
     <div className="container footer__bottom"><span>© 2026 Qurix Designers And Makers</span><span className="footer__legal"><Link to="/privacy">{t("pages.privacy")}</Link><Link to="/terms">{t("pages.terms")}</Link><Link to="/refund-policy">{t("pages.refund")}</Link></span><span>{t("brand.place")}</span></div>
   </footer>
   );

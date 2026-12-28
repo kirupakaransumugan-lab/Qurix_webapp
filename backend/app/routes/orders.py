@@ -7,7 +7,7 @@ from ..db import connect
 from ..limits import RateLimit
 from ..projects import log
 from ..validation import UserError, new_code, read_order
-from .auth import find_user
+from .auth import require_user
 from .products import SELECT
 
 router = APIRouter()
@@ -49,6 +49,7 @@ def save_order(order: dict, user_id: int | None) -> dict:
 
 
 @router.post("/api/orders", status_code=201, dependencies=[Depends(limit)])
-def create_order(body: dict = Body(), user: dict | None = Depends(find_user)):
-    """Body: { items: [{ id, qty }], name, phone, delivery, address, note }. Logging in is optional."""
-    return save_order(read_order(body), user["id"] if user else None)
+def create_order(body: dict = Body(), user: dict = Depends(require_user)):
+    """Body: { items: [{ id, qty }], name, phone, delivery, address, note }. Only a logged-in customer can order,
+    so every order belongs to an account and shows up there."""
+    return save_order(read_order(body), user["id"])

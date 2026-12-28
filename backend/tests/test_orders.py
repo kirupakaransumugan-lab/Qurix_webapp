@@ -34,9 +34,39 @@ def test_decimals_add_up_exactly():
     {"items": [{"id": str(i), "qty": 1} for i in range(51)]},
     {"name": " "}, {"phone": "hello"}, {"phone": "12"}, {"delivery": "drone"}, {"delivery": "courier"},
 ], ids=str)
-def test_bad_orders_are_refused(client, change):
-    r = client.post("/api/orders", json=order(**change))
-    assert r.status_code == 400 and isinstance(r.json()["error"], str)
+def test_bad_orders_are_refused(change):
+    with pytest.raises(UserError) as err:
+        read_order(order(**change))
+    assert err.value.status_code == 400 and isinstance(err.value.detail, str)
+
+
+def test_ordering_needs_an_account(client):
+    r = client.post("/api/orders", json=order())
+    assert r.status_code == 401 and r.json() == {"error": "Please log in first."}
+
+
+@pytest.mark.parametrize("number", ["0771234567", "077 123 4567", "077-123-4567", "021 222 3333", "+94 77 123 4567", "+94771234567",
+                                    "94771234567", "(077) 123 4567", "+44 20 7946 0958", "+1 415 555 0100"])
+def test_good_phone_numbers(number):
+    assert read_order(order(phone=number))["phone"] == " ".join(number.split())
+
+
+@pytest.mark.parametrize("number", ["hello", "077 abc 4567", "07712345o7", "077123456", "07712345678", "771234567", "0071234567",
+                                    "+94 07 123 4567", "+94 77 123 456", "+12", "++94771234567", "- 0771234567", "077 123 4567 ext 2"])
+def test_bad_phone_numbers(number):
+    with pytest.raises(UserError):
+        read_order(order(phone=number))
+
+
+@pytest.mark.parametrize("name", ["Sam Perera", "K. Kumar", "O'Neil", "Anne-Marie", "குமார் செல்வம்", "සමන් පෙරේරා", "Kumar & Sons (Pvt)"])
+def test_good_names(name):
+    assert read_order(order(name=name))["name"] == name
+
+
+@pytest.mark.parametrize("name", ["Sam1", "12345", "<script>", "Sam@home", "--", "A", "Sam_P", "🙂🙂"])
+def test_bad_names(name):
+    with pytest.raises(UserError):
+        read_order(order(name=name))
 
 
 @pytest.mark.parametrize("id_", ["gone", "ask", "unknown"])

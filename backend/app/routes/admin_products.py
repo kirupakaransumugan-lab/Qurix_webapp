@@ -57,7 +57,9 @@ def all_products():
     """Hidden ones too, newest first."""
     with connect() as cur:
         cur.execute(f"SELECT {FIELDS} FROM products ORDER BY position DESC")
-        return {"products": [admin_view(p) for p in cur.fetchall()]}
+        rows = cur.fetchall()
+        media = products.media_of(cur, [r["id"] for r in rows])
+        return {"products": [admin_view(p) | {"media": media.get(p["id"], [])} for p in rows]}
 
 
 @router.post("", status_code=201)
@@ -128,3 +130,56 @@ def save_photo(id_: str, data: bytes) -> str:
 async def change_photo(id_: str, request: Request):
     """The request body is the photo itself. BodyLimit stops it at 5 MB."""
     return {"imageUrl": await run_in_threadpool(save_photo, id_, await request.body())}
+
+
+EXTRA = {"photo": 2, "video": 2}   # on top of the main photo
+
+
+def video_type(data: bytes) -> str | None:
+    """MP4 and iPhone MOV files say "ftyp" at byte 4; WebM starts with the EBML mark."""
+    if data[4:8] == b"ftyp":
+        return "mov" if data[8:12] == b"qt  " else "mp4"
+    return "webm" if data.startswith(b"\x1a\x45\xdf\xa3") else None
+
+
+def add_media(id_: str, kind: str, data: bytes) -> dict:
+    ext = photo_type(data) if kind == "photo" else video_type(data)
+    if not ext:
+        raise UserError("Please choose a JPG, PNG or WebP photo." if kind == "photo" else "Please choose an MP4, MOV or WebM video.", 415)
+    name = f"{uuid.uuid4()}.{ext}"
+    folder = products.PHOTOS if kind == "photo" else products.VIDEOS
+    with connect() as cur:
+        # locking the product row makes two uploads at once wait for each other, so both can't slip under the limit
+        cur.execute("SELECT name FROM products WHERE id = %s FOR UPDATE", [id_])
+        product = cur.fetchone()
+        if not product:
+            raise UserError("There is no product with that id.", 404)
+        cur.execute("SELECT COUNT(*) AS n FROM product_media WHERE product_id = %s AND kind = %s", [id_, kind])
+        if cur.fetchone()["n"] >= EXTRA[kind]:
+            raise UserError(f"A product can have {EXTRA[kind]} extra {kind}s. Remove one first.", 409)
+        (folder / name).write_bytes(data)
+        cur.execute("INSERT INTO product_media (product_id, kind, file) VALUES (%s, %s, %s)", [id_, kind, name])
+        return {"id": cur.lastrowid, "type": kind, "url": products.media_url(kind, name)}
+
+
+@router.post("/{id_}/media/{kind}", status_code=201)
+@allow("catalog")
+async def upload_media(id_: str, kind: str, request: Request):
+    """The request body is the file itself. BodyLimit stops photos at 5 MB and videos at 50 MB."""
+    if kind not in EXTRA:
+        raise UserError("You can add a photo or a video.", 404)
+    return await run_in_threadpool(add_media, id_, kind, await request.body())
+
+
+@router.delete("/{id_}/media/{media_id}")
+@allow("catalog")
+def remove_media(id_: str, media_id: int):
+    with connect() as cur:
+        cur.execute("SELECT kind, file FROM product_media WHERE id = %s AND product_id = %s", [media_id, id_])
+        found = cur.fetchone()
+        if not found:
+            raise UserError("That photo or video is already gone.", 404)
+        cur.execute("DELETE FROM product_media WHERE id = %s", [media_id])
+    folder = products.PHOTOS if found["kind"] == "photo" else products.VIDEOS
+    (folder / found["file"]).unlink(missing_ok=True)
+    return {"removed": media_id}

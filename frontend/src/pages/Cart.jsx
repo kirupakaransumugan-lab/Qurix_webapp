@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import ContactFields from "../components/ContactFields.jsx";
 import Stepper from "../components/Stepper.jsx";
+import ProductGallery, { galleryOf } from "../components/ProductGallery.jsx";
 import { post } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 import { useCart } from "../lib/cart.jsx";
@@ -37,12 +38,14 @@ function OrderPlaced({ order }) {
 
 export default function Cart() {
   const { lines, setQty, remove, clear } = useCart();
+  const { user, setPopup } = useAuth();   // user: undefined while asking the server
   const { t } = useLang();
   const { status, products, retry } = useProducts();
   const [delivery, setDelivery] = useState("pickup");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [placed, setPlaced] = useState(null);
+  const [viewing, setViewing] = useState(null);   // the product whose photos and videos are open
 
   if (placed) return <OrderPlaced order={placed} />;
   if (!lines.length) return (
@@ -82,7 +85,12 @@ export default function Cart() {
         <ul className="cart__list">
           {items.map(({ id, qty, product }) => (
             <li key={id}>
-              <div className="cart__img">{product?.imageUrl && <img src={product.imageUrl} alt="" />}</div>
+              <div className="cart__img">
+                {product?.imageUrl && <img src={product.imageUrl} alt="" />}
+                {galleryOf(product).length > 0 && <button type="button" className="cart__open" aria-label={t("gallery.open", { name: product.name })} onClick={() => setViewing(product)}>
+                  {galleryOf(product).length > 1 && <span>+{galleryOf(product).length - 1}</span>}
+                </button>}
+              </div>
               <div className="cart__name">
                 <h2>{product?.name ?? t("cart.gone")}</h2>
                 {product && <p className="muted">{canOrder(product) ? t("cart.each", { price: money(product.price) }) : t("cart.unavailable")}</p>}
@@ -95,9 +103,17 @@ export default function Cart() {
         </ul>
         <form className="cart__sum" onSubmit={placeOrder}>
           <p><span>{t("common.subtotal")}</span><b>{money(total)}</b></p>
-          {order.length > 0 && (
+          {order.length > 0 && user === null && (
+            <div className="cart__gate">
+              <h2>{t("cart.needAccountH")}</h2>
+              <p className="muted">{t("cart.needAccountP")}</p>
+              <button type="button" className="buy buy--big" onClick={() => setPopup("login")}>{t("cart.login")}</button>
+              <button type="button" className="btn btn--ghost" onClick={() => setPopup("register")}>{t("cart.register")}</button>
+            </div>
+          )}
+          {order.length > 0 && user && (
             <>
-              <ContactFields />
+              <ContactFields defaultName={user.name} />
               <fieldset className="choice">
                 <legend className="field__l">{t("cart.how")}</legend>
                 <label><input type="radio" name="delivery" value="pickup" checked={delivery === "pickup"} onChange={() => setDelivery("pickup")} /> {t("common.pickup")}</label>
@@ -113,6 +129,7 @@ export default function Cart() {
           <Link to="/shop" className="link-arrow">{t("common.keepShopping")}</Link>
         </form>
       </div>
+      {viewing && <ProductGallery product={viewing} onClose={() => setViewing(null)} />}
     </main>
   );
 }

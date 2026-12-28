@@ -1,3 +1,4 @@
+import { cleanPhone, phoneProblem, PHONE_EN } from "../../lib/checks.js";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { isFinished, isNew, isOrder, isProject, isQuote, nextStatus, SERVICES, serviceOf, valueOf, whatsappNumber } from "../../lib/admin.js";
@@ -148,7 +149,7 @@ function Who() {
     <>
       <Field label="Customer name" name="name" required minLength="2" maxLength="100" list="admPeople" autoComplete="off" value={name} onChange={(e) => typed(e.target.value)} />
       <datalist id="admPeople">{[...new Set(people.map((p) => p.name))].map((n) => <option key={n} value={n} />)}</datalist>
-      <Field label="Phone" name="phone" type="tel" required maxLength="20" autoComplete="off" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <Field label="Phone" name="phone" type="tel" inputMode="tel" required maxLength="20" autoComplete="off" value={phone} onChange={(e) => { setPhone(cleanPhone(e.target.value)); e.target.setCustomValidity(PHONE_EN(phoneProblem(e.target.value))); }} />
     </>
   );
 }

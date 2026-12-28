@@ -18,7 +18,7 @@ WHO = {
     "patch /jobs/{code}": "orders.manage", "post /orders": "orders.manage", "post /quotes": "orders.manage", "post /customers": "orders.manage",
     "get /designs/{file_id}": "orders.view",
     "patch /services/{name}": "catalog", "get /products": "catalog", "post /products": "catalog", "patch /products/{id_}": "catalog",
-    "put /products/{id_}/image": "catalog", "get /offers": "catalog", "post /offers": "catalog", "patch /offers/{id_}": "catalog", "delete /offers/{id_}": "catalog",
+    "put /products/{id_}/image": "catalog", "post /products/{id_}/media/{kind}": "catalog", "delete /products/{id_}/media/{media_id}": "catalog", "get /offers": "catalog", "post /offers": "catalog", "patch /offers/{id_}": "catalog", "delete /offers/{id_}": "catalog",
     "get /billing": "billing.view", "post /billing/invoices": "billing.create", "post /billing/invoices/{invoice_id}/payments": "billing.payments",
     "post /billing/invoices/{invoice_id}/cancel": "billing.cancel", "post /billing/invoices/{invoice_id}/payments/{payment_id}/cancel": "billing.cancel",
 }

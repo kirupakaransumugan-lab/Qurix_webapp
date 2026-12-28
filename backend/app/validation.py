@@ -1,6 +1,7 @@
 """Checks on what customers type. Every message here is shown to them."""
 import re
 import secrets
+import unicodedata
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import PurePath
@@ -34,9 +35,24 @@ def text(value, label: str, *, longest: int, shortest: int = 1, required: bool =
 
 
 def phone(value) -> str:
+    """A Sri Lankan number (077 123 4567, 021 222 3333, +94 77 123 4567), or a foreign one starting with + and its country code."""
     t = text(value, "your phone number", longest=20, required=True)
-    if not re.fullmatch(r"\+?[0-9 ()-]+", t) or not 9 <= len(re.sub(r"[^0-9]", "", t)) <= 15:
-        raise UserError("Please check your phone number.")
+    if not re.fullmatch(r"\+?[0-9(][0-9 ()-]*", t):
+        raise UserError("Please use only numbers in your phone number, for example 077 123 4567.")
+    digits = re.sub(r"[^0-9]", "", t)
+    sri_lankan = (len(digits) == 10 and digits[0] == "0" and digits[1] != "0") or (len(digits) == 11 and digits[:2] == "94" and digits[2] != "0")
+    foreign = t.startswith("+") and digits[:2] != "94" and 8 <= len(digits) <= 15
+    if not (sri_lankan or foreign):
+        raise UserError("Please check your phone number, for example 077 123 4567 or +94 77 123 4567.")
+    return re.sub(r"\s+", " ", t)
+
+
+def person_name(value, label: str = "your name") -> str:
+    """Letters in any language (Tamil and Sinhala too), spaces and . ' - & ( ) , but no digits or other symbols."""
+    t = re.sub(r"\s+", " ", text(value, label, shortest=2, longest=100, required=True) or "")
+    allowed = all(ch.isalpha() or unicodedata.category(ch).startswith("M") or ch in " .'-&()," for ch in t)
+    if not allowed or sum(ch.isalpha() for ch in t) < 2:
+        raise UserError(f"Please check {label}: use letters only, without numbers or symbols.")
     return t
 
 
@@ -126,7 +142,7 @@ def read_order(body) -> dict:
     return {
         "lines": lines,   # product id -> quantity
         "delivery": delivery,
-        "name": text(body.get("name"), "your name", shortest=2, longest=100, required=True),
+        "name": person_name(body.get("name")),
         "phone": phone(body.get("phone")),
         "address": text(body.get("address"), "your delivery address", shortest=5, longest=500, required=True) if delivery == "courier" else None,
         "note": text(body.get("note"), "your note", longest=1000),
@@ -151,7 +167,7 @@ def read_quote(fields, file_count: int) -> dict:
     return {
         "service": service,
         "notes": notes,
-        "name": text(fields.get("name"), "your name", shortest=2, longest=100, required=True),
+        "name": person_name(fields.get("name")),
         "phone": phone(fields.get("phone")),
         "quantity": quantity(fields.get("quantity")),
         "material": option("material"),

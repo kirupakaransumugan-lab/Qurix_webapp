@@ -10,6 +10,30 @@ from ..validation import UserError
 
 router = APIRouter()
 PHOTOS = Path(__file__).parents[2] / "uploads" / "products"   # photos added in the admin panel
+VIDEOS = Path(__file__).parents[2] / "uploads" / "product-videos"
+VIDEO_TYPES = {"mp4": "video/mp4", "webm": "video/webm", "mov": "video/quicktime"}
+
+
+def media_url(kind: str, file: str) -> str:
+    return f"/api/{'images' if kind == 'photo' else 'videos'}/{file}"
+
+
+def media_of(cur, ids: list[str]) -> dict[str, list[dict]]:
+    """Product id -> its extra photos and videos, oldest first: { id, type, url }."""
+    if not ids:
+        return {}
+    cur.execute(f"SELECT id, product_id, kind, file FROM product_media WHERE product_id IN ({', '.join(['%s'] * len(ids))}) ORDER BY id", ids)
+    found = {}
+    for m in cur.fetchall():
+        found.setdefault(m["product_id"], []).append({"id": m["id"], "type": m["kind"], "url": media_url(m["kind"], m["file"])})
+    return found
+
+
+def with_media(product: dict, media: list[dict]) -> dict:
+    """Adds photos (main one first) and videos, as the shop's gallery shows them."""
+    photos = [product["imageUrl"]] if product.get("imageUrl") else []
+    photos += [m["url"] for m in media if m["type"] == "photo"]
+    return product | {"photos": photos, "videos": [m["url"] for m in media if m["type"] == "video"]}
 SELECT = "SELECT id, name, category, description, price, offer_price, offer_ends, in_stock, badge, image_url, rating, reviews FROM products WHERE active"
 
 
@@ -40,7 +64,9 @@ def list_products():
     with connect() as cur:
         running = offers.running(cur)
         cur.execute(f"{SELECT} ORDER BY position DESC")   # newest first
-        return {"products": [to_product(r, running) for r in cur.fetchall()]}
+        rows = cur.fetchall()
+        media = media_of(cur, [r["id"] for r in rows])
+        return {"products": [with_media(to_product(r, running), media.get(r["id"], [])) for r in rows]}
 
 
 @router.get("/api/images/{name}")
@@ -49,3 +75,13 @@ def photo(name: str):
     if not re.fullmatch(r"[0-9a-f-]{36}\.(jpg|png|webp)", name) or not path.is_file():
         raise UserError("We couldn't find that photo.", 404)
     return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"})
+
+
+@router.get("/api/videos/{name}")
+def video(name: str):
+    """Answers Range requests, so the video can start before it's all downloaded and can be skipped through."""
+    path = VIDEOS / name
+    if not re.fullmatch(r"[0-9a-f-]{36}\.(mp4|webm|mov)", name) or not path.is_file():
+        raise UserError("We couldn't find that video.", 404)
+    return FileResponse(path, media_type=VIDEO_TYPES[name.rsplit(".", 1)[1]],
+                        headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"})

@@ -1,3 +1,4 @@
+import { phoneInput, PHONE_EN } from "../../lib/checks.js";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { sum, whatsappNumber } from "../../lib/admin.js";
@@ -107,7 +108,7 @@ export function NewBill() {
           ) : (
             <>
               <Field label="Customer name" name="customer" required minLength="2" maxLength="100" autoComplete="off" />
-              <Field label="Phone" name="phone" type="tel" required maxLength="20" autoComplete="off" />
+              <Field label="Phone" name="phone" required {...phoneInput(PHONE_EN)} autoComplete="off" />
               <Field label="Address (optional)" name="address" maxLength="500" autoComplete="off" />
               <fieldset>
                 <legend>Items</legend>

@@ -1,3 +1,4 @@
+import { nameInput } from "../lib/checks.js";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../lib/auth.jsx";
@@ -164,7 +165,9 @@ function AuthForm({ registering }) {
       return setSent(got);
     }
     setPopup(null);
-    const home = got.user.role !== "user" ? "/admin" : "/account";   // admins and staff always land in the admin panel
+    const staff = got.user.role !== "user";
+    if (!staff && pathname === "/cart") return;   // a customer logging in to check out stays with their cart
+    const home = staff ? "/admin" : "/account";   // admins and staff always land in the admin panel
     if (!pathname.startsWith(home)) navigate(home);   // already inside it (a link to one order): stay on that page
   };
 
@@ -211,7 +214,7 @@ function AuthForm({ registering }) {
         <p className="auth__sub">{t(registering ? "auth.joinSub" : "auth.loginSub")}</p>
 
         <form onSubmit={submit}>
-          {registering && <Field icon={USER} label={t("auth.fullName")} name="name" autoComplete="name" minLength="2" maxLength="100" />}
+          {registering && <Field icon={USER} label={t("auth.fullName")} name="name" autoComplete="name" minLength="2" maxLength="100" {...nameInput((p) => (p ? t("checks.name") : ""))} />}
           <Field icon={MAIL} label={t("auth.email")} name="email" type="email" autoComplete="email" maxLength="254" />
           <Field icon={LOCK} label={t("auth.password")} name="password" type="password" autoComplete={registering ? "new-password" : "current-password"} minLength={registering ? 8 : undefined} maxLength="128" />
           {!registering && <button type="button" className="auth__forgot" onClick={() => { setError(""); setForgetting(true); }}>{t("auth.forgot")}</button>}

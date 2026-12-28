@@ -59,6 +59,54 @@ const BADGES = ["New", "Popular", "Sale"];
 const percentOff = (price, offer) => Math.round((1 - offer / price) * 100);
 const priceAfter = (price, pct) => String(Math.round(price * (100 - pct)) / 100);   // whole cents, like the server
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+const MB = 1024 * 1024;
+const MEDIA = { photo: { most: 2, types: PHOTO_TYPES, size: 5 * MB, wrong: "The photo must be a JPG, PNG or WebP picture.", big: "The photo can be 5 MB at most." },
+                video: { most: 2, types: VIDEO_TYPES, size: 50 * MB, wrong: "The video must be an MP4, MOV or WebM file.", big: "The video can be 50 MB at most." } };
+
+// Extra photos and videos. They upload as soon as they're picked, so the product must be saved first.
+function MoreMedia({ product, reload }) {
+  const { busy, error, run } = useAction();
+  const [problem, setProblem] = useState("");
+  const media = product.media ?? [];
+  const upload = (kind, file) => {
+    if (!file) return;
+    const rule = MEDIA[kind];
+    if (!rule.types.includes(file.type)) return setProblem(rule.wrong);
+    if (file.size > rule.size) return setProblem(rule.big);
+    setProblem("");
+    run(async () => { await send("POST", `/api/admin/products/${product.id}/media/${kind}`, file); await reload(); });
+  };
+  const remove = (m) => { if (confirm(`Remove this ${m.type}?`)) run(async () => { await send("DELETE", `/api/admin/products/${product.id}/media/${m.id}`, {}); await reload(); }); };
+  return (
+    <section className="adm-media" aria-label="More photos and videos">
+      {["photo", "video"].map((kind) => {
+        const list = media.filter((m) => m.type === kind);
+        return (
+          <div key={kind}>
+            <small className="adm-media__head">{kind === "photo" ? "More photos" : "Videos"} <i>{list.length} / {MEDIA[kind].most}</i></small>
+            <div className="adm-media__row">
+              {list.map((m) => (
+                <div key={m.id} className="adm-media__tile">
+                  {kind === "photo" ? <img src={m.url} alt="" /> : <video src={m.url} muted preload="metadata" />}
+                  <button type="button" className="adm-media__x" aria-label={`Remove this ${kind}`} disabled={busy} onClick={() => remove(m)}><Icon name="close" /></button>
+                </div>
+              ))}
+              {list.length < MEDIA[kind].most && (
+                <label className={"adm-media__tile adm-media__add" + (busy ? " is-busy" : "")}>
+                  <input type="file" accept={MEDIA[kind].types.join(",")} disabled={busy} onChange={(e) => { upload(kind, e.target.files[0]); e.target.value = ""; }} />
+                  <Icon name={kind === "photo" ? "image" : "plus"} /><span>{busy ? "Uploading…" : kind === "photo" ? "Add photo" : "Add video"}</span>
+                </label>
+              )}
+            </div>
+            <small className="adm-media__hint">{kind === "photo" ? "JPG, PNG or WebP · 5 MB each" : "MP4, MOV or WebM · 50 MB each · short clips work best"}</small>
+          </div>
+        );
+      })}
+      <Problem>{problem || error}</Problem>
+    </section>
+  );
+}
 
 // A row of pick-one chips. The last chip opens a small box for a new category.
 function Categories({ list, value, onChange }) {
@@ -97,7 +145,7 @@ function Toggle({ on, onChange, title, hint }) {
 export function Product() {
   const { id } = useParams();
   const go = useNavigate();
-  const { products, error: loadError } = useCatalog();
+  const { products, error: loadError, load } = useCatalog();
   const { busy, error, run } = useAction();
   const [problem, setProblem] = useState("");
   const [form, setForm] = useState(null);
@@ -224,6 +272,7 @@ export function Product() {
             {image ? <><img src={image} alt="" /><span className="adm-drop__change"><Icon name="image" />Change photo</span></>
               : <span className="adm-drop__empty"><Icon name="image" /><b>Drop a photo here</b><small>or click to choose · JPG, PNG or WebP · 5 MB at most</small></span>}
           </label>
+          {adding ? <p className="adm-note">Save the product first, then you can add 2 more photos and 2 videos.</p> : <MoreMedia product={p} reload={load} />}
 
           <div className="adm-preview" aria-label="How it looks in the shop">
             <small className="adm-preview__head">Shop preview</small>

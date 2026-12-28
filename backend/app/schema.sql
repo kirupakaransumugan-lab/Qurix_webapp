@@ -19,6 +19,17 @@ CREATE TABLE IF NOT EXISTS products (
   CHECK (price IS NULL OR price > 0)
 ) CHARACTER SET utf8mb4;
 
+-- Extra photos (up to 2, after the main one in products.image_url) and videos (up to 2) of a product
+CREATE TABLE IF NOT EXISTS product_media (
+  id          INT UNSIGNED  NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  product_id  VARCHAR(64)   NOT NULL,
+  kind        ENUM('photo','video') NOT NULL,
+  file        VARCHAR(64)   NOT NULL,                     -- random name in uploads/products or uploads/product-videos
+  created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY (product_id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+) CHARACTER SET utf8mb4;
+
 CREATE TABLE IF NOT EXISTS users (
   id                INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name              VARCHAR(100) NOT NULL,
