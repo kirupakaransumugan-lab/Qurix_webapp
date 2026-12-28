@@ -26,7 +26,7 @@ export function AuthProvider({ children }) {
   const register = async (fields) => answer(await post("/api/auth/register", fields));
   const login = async (fields) => answer(await post("/api/auth/login", fields));
   const google = async (credential) => answer(await post("/api/auth/google", { credential }));
-  const enterCode = async (code, remember) => answer(await post("/api/auth/code", { code, remember }));
+  const enterCode = async (code) => answer(await post("/api/auth/code", { code }));
   const resendCode = () => post("/api/auth/code/resend", {});
   const forgot = (email) => post("/api/auth/forgot", { email });   // always { code: "sent" }, even for an unknown email
   const resetPassword = async (code, password) => answer(await post("/api/auth/reset", { code, password }));

@@ -116,7 +116,7 @@ MAIL_FROM=no-reply@yourdomain.lk
 GOOGLE_CLIENT_ID=the_web_client_id.apps.googleusercontent.com
 ```
 
-**Without the SMTP lines nobody can log in, not even an admin:** every login needs an emailed code.
+**Without the SMTP lines nobody can register or reset a password:** both need an emailed code. Logging in with a password or Google works without them.
 
 Save with Ctrl+O, Enter, Ctrl+X. Then:
 

@@ -21,7 +21,6 @@ router = APIRouter()
 server_log = logging.getLogger("uvicorn.error")
 COOKIE = "qurix_session"
 CHALLENGE = "qurix_challenge"   # which emailed code this browser is waiting for
-TRUSTED = "qurix_browser"       # "Remember this browser": customers skip the code here for 30 days
 DAYS = 30
 ADMIN_HOURS = 12   # admins log in again every day, so a forgotten computer doesn't stay open
 CODE_MINUTES = 10
@@ -130,26 +129,8 @@ def deliver(row_id: int, address: str, code: str, purpose: str):
         raise
 
 
-def code_sent(address: str, remember: bool = False) -> dict:
-    """remember: the popup may offer "Remember this browser" (customers only)."""
-    return {"code": "sent", "to": masked(address), "minutes": CODE_MINUTES, "remember": remember}
-
-
-def trusted(cur, request: Request, user_id: int) -> bool:
-    token = request.cookies.get(TRUSTED)
-    if not token:
-        return False
-    cur.execute("SELECT 1 FROM trusted_browsers WHERE token_hash = %s AND user_id = %s AND expires_at > %s", [token_hash(token), user_id, now()])
-    return cur.fetchone() is not None
-
-
-def trust_browser(cur, user_id: int, request: Request, response: Response):
-    token = secrets.token_urlsafe(32)
-    cur.execute("DELETE FROM trusted_browsers WHERE expires_at < %s", [now()])
-    cur.execute("INSERT INTO trusted_browsers (token_hash, user_id, expires_at) VALUES (%s, %s, %s)",
-                [token_hash(token), user_id, now() + timedelta(days=DAYS)])
-    response.set_cookie(TRUSTED, token, max_age=DAYS * 86400, path="/api/auth", httponly=True, samesite="lax",
-                        secure=request.url.scheme == "https")
+def code_sent(address: str) -> dict:
+    return {"code": "sent", "to": masked(address), "minutes": CODE_MINUTES}
 
 
 def forget_others(cur, user_id: int):
@@ -222,13 +203,13 @@ def register(request: Request, response: Response, body: dict = Body()):
             raise UserError("This email already has an account. Please log in.", 409)
         row_id, code = new_challenge(cur, request, response, "register", address, name=name, password_hash=hashed)
     deliver(row_id, address, code, "register")   # after the save, so a slow mail server holds no lock
-    return code_sent(address, remember=True)
+    return code_sent(address)
 
 
 @router.post("/api/auth/login", dependencies=[Depends(login_limit)])
 def login(request: Request, response: Response, body: dict = Body()):
-    """Body: { email, password }. Right password: { code: "sent" } (type the emailed code next),
-    or { user } at once for a customer on a browser they told us to remember."""
+    """Body: { email, password }. Right password: { user } at once. An old account whose email was never
+    proven gets { code: "sent" } once, so nobody can keep an account made with someone else's email."""
     address, password = body.get("email"), body.get("password")
     if not isinstance(address, str) or not isinstance(password, str) or len(password) > 128:
         raise UserError("Wrong email or password.", 401)
@@ -242,13 +223,12 @@ def login(request: Request, response: Response, body: dict = Body()):
     if not user:
         raise UserError("Wrong email or password.", 401)
     with connect() as cur:
-        # Admins and second admins get a code every time; customers only on a browser they haven't trusted
-        if user["role"] == "user" and user["email_verified_at"] and trusted(cur, request, user["id"]):
+        if user["email_verified_at"]:   # proven when they registered (or later): no code needed
             start_session(cur, user["id"], user["role"], request, response)
             return {"user": public(with_permissions(cur, user))}
         row_id, code = new_challenge(cur, request, response, "login", user["email"], user_id=user["id"])
     deliver(row_id, user["email"], code, "login")
-    return code_sent(user["email"], remember=user["role"] == "user")
+    return code_sent(user["email"])
 
 
 def finish(cur, row: dict, request: Request, response: Response) -> dict:
@@ -313,14 +293,12 @@ def use_code(request: Request, body: dict, purposes: tuple[str, ...], when_right
 
 @router.post("/api/auth/code", dependencies=[Depends(code_limit)])
 def enter_code(request: Request, response: Response, body: dict = Body()):
-    """Body: { code, remember }. remember: true keeps this browser trusted for 30 days (customers only)."""
+    """Body: { code }: the code emailed when registering (or for an old account's first login)."""
     def right(cur, row):
         user = finish(cur, row, request, response)
-        if body.get("remember") is True and user["role"] == "user":
-            trust_browser(cur, user["id"], request, response)
         response.delete_cookie(CHALLENGE, path="/api/auth")
         return {"user": user}
-    return use_code(request, body, ("login", "register", "google"), right)
+    return use_code(request, body, ("login", "register"), right)
 
 
 @router.post("/api/auth/forgot", dependencies=[Depends(register_limit)])
@@ -382,7 +360,7 @@ def resend_code(request: Request):
 
 @router.post("/api/auth/google", dependencies=[Depends(login_limit)])
 def google_login(request: Request, response: Response, body: dict = Body()):
-    """Body: { credential } from Google's button. Customers are logged in at once; admins get an email code too."""
+    """Body: { credential } from Google's button. Google has proven the email, so everyone is logged in at once."""
     person = google.check(body.get("credential"))
     with connect() as cur:
         cur.execute("SELECT id, name, email, role FROM users WHERE google_sub = %s", [person["sub"]])
@@ -409,12 +387,8 @@ def google_login(request: Request, response: Response, body: dict = Body()):
                     raise UserError("Your account was just made. Please try again.", 409) from None
                 user = {"id": cur.lastrowid, "name": name, "email": person["email"], "role": "user"}
                 log(cur, "customer", f"New customer registered with Google: {name}")
-        if user["role"] == "user":
-            start_session(cur, user["id"], user["role"], request, response)
-            return {"user": public(with_permissions(cur, user))}
-        row_id, code = new_challenge(cur, request, response, "google", user["email"], user_id=user["id"])
-    deliver(row_id, user["email"], code, "google")
-    return code_sent(user["email"])
+        start_session(cur, user["id"], user["role"], request, response)
+        return {"user": public(with_permissions(cur, user))}
 
 
 @router.post("/api/auth/logout")
@@ -451,5 +425,5 @@ def change_password(request: Request, body: dict = Body(), user: dict = Depends(
             raise UserError("Your current password is wrong.")
         cur.execute("UPDATE users SET password_hash = %s WHERE id = %s", [hasher.hash(password), user["id"]])
         cur.execute("DELETE FROM sessions WHERE user_id = %s AND token_hash <> %s", [user["id"], token_hash(request.cookies[COOKIE])])
-        cur.execute("DELETE FROM trusted_browsers WHERE user_id = %s", [user["id"]])   # every browser needs a code again
+        cur.execute("DELETE FROM trusted_browsers WHERE user_id = %s", [user["id"]])   # old "remember this browser" rows
     return {"ok": True}

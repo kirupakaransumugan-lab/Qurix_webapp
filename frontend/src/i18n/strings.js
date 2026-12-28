@@ -2,15 +2,17 @@
 // Change the Tamil here: nothing else needs to change. A missing "ta" shows the English.
 // {name} in a text is filled in by the page (a number, a code, a price…).
 //
-// How the Tamil is written: Sri Lankan, the way people in Jaffna talk to a workshop.
-// Trade words people say in English are written in Tamil letters (வெல்டிங், 3D பிரின்டிங், டிசைன்).
+// How the Tamil is written: Sri Lankan. Trade words people say in English are written in Tamil
+// letters (எஞ்சினியரிங், வெல்டிங், 3D பிரின்டிங், ஃபைல், டிசைன்), never replaced by pure-Tamil words.
+// Headings, section labels and slogans use polite written Tamil (தரத்துடன், அனுப்புங்கள், தருகிறோம்);
+// the rest is the way people in Jaffna talk to a workshop.
 // Codes, units, file types and names stay in English letters (CNC, PLA, STL, mm, WhatsApp, LKR).
 // The admin panel stays in English.
 
 export const STRINGS = {
   brand: {
-    sign: { en: "Quality is our sign", ta: "தரம் தான் எங்கட அடையாளம்" },
-    signQuoted: { en: "“Quality is our sign”", ta: "“தரம் தான் எங்கட அடையாளம்”" },
+    sign: { en: "Quality is our sign", ta: "தரமே எங்கள் அடையாளம்" },
+    signQuoted: { en: "“Quality is our sign”", ta: "“தரமே எங்கள் அடையாளம்”" },
     makers: { en: "Designers and makers", ta: "டிசைனர்ஸ் & மேக்கர்ஸ்" },
     place: { en: "Jaffna, Sri Lanka", ta: "யாழ்ப்பாணம், இலங்கை" },
   },
@@ -84,7 +86,7 @@ export const STRINGS = {
   },
 
   hero: {
-    title: { en: "Engineering, signed with quality.", ta: "எஞ்சினியரிங் வேலை, தரத்தோட." },
+    title: { en: "Engineering, signed with quality.", ta: "எஞ்சினியரிங் வேலை, தரத்துடன்." },
     sub: { en: "Welding · CNC machining · 3D printing — Jaffna", ta: "வெல்டிங் · CNC மெஷினிங் · 3D பிரின்டிங் — யாழ்ப்பாணம்" },
     modes: { en: ["Signature", "Welding", "CNC", "3D Printing"], ta: ["சிக்னேச்சர்", "வெல்டிங்", "CNC", "3D பிரின்டிங்"] },
     modesLabel: { en: "See the word made by each discipline", ta: "ஒவ்வொரு வேலை முறையிலும் செய்த சொல்லைப் பாருங்கோ" },
@@ -112,7 +114,7 @@ export const STRINGS = {
   },
 
   intro: {
-    label: { en: "(01) — The workshop", ta: "(01) — எங்கட வேர்க்ஷொப்" },
+    label: { en: "(01) — The workshop", ta: "(01) — எங்கள் வேர்க்ஷொப்" },
     text: {
       en: "Qurix is an engineering workshop in Jaffna. We cut, weld, machine and print — turning a sketch, a broken part or a CAD file into something solid, finished and built to last.",
       ta: "Qurix யாழ்ப்பாணத்தில இருக்கிற ஒரு எஞ்சினியரிங் வேர்க்ஷொப். வெட்டுறம், வெல்டிங் செய்யிறம், மெஷின் செய்யிறம், பிரின்ட் எடுக்கிறம் — ஒரு ஸ்கெட்ச், உடைஞ்ச பார்ட் அல்லது CAD ஃபைலை உறுதியான, வடிவான, நீண்ட காலம் நிக்கிற பொருளா மாத்தித் தாறம்.",
@@ -121,8 +123,8 @@ export const STRINGS = {
   },
 
   caps: {
-    label: { en: "(02) — Capabilities", ta: "(02) — என்ன செய்யிறம்" },
-    h2a: { en: "Four disciplines.", ta: "நாலு வேலைகள்." },
+    label: { en: "(02) — Capabilities", ta: "(02) — எங்கள் சேவைகள்" },
+    h2a: { en: "Four disciplines.", ta: "நான்கு துறைகள்." },
     h2b: { en: "One team.", ta: "ஒரே டீம்." },
     aside: {
       en: "Metal, machining and additive work under one roof — so a part can be designed, made, joined and finished without leaving the shop. And the websites and IT that keep a business running.",
@@ -212,8 +214,8 @@ export const STRINGS = {
   },
 
   build: {
-    label: { en: "(03) — What we build", ta: "(03) — என்ன செய்து தாறம்" },
-    h2a: { en: "From a single bracket", ta: "ஒரு சின்ன பிராக்கெட்டில இருந்து" },
+    label: { en: "(03) — What we build", ta: "(03) — நாங்கள் உருவாக்குபவை" },
+    h2a: { en: "From a single bracket", ta: "ஒரு சிறிய பிராக்கெட்டிலிருந்து" },
     h2b: { en: "to a ", ta: "ஒரு " },
     h2c: { en: "whole machine.", ta: "முழு மெஷின் வரை." },
     list: {
@@ -226,8 +228,8 @@ export const STRINGS = {
 
   process: {
     label: { en: "(04) — Process", ta: "(04) — வேலை முறை" },
-    h2a: { en: "How a job moves", ta: "ஒரு வேலை எங்கட" },
-    h2b: { en: "through the shop.", ta: "வேர்க்ஷொப்பில எப்பிடி போகுது." },
+    h2a: { en: "How a job moves", ta: "ஒரு வேலை எங்கள்" },
+    h2b: { en: "through the shop.", ta: "வேர்க்ஷொப்பில் எப்படி நகர்கிறது." },
     aside: { en: "Updates arrive on WhatsApp or email, in English, தமிழ் or සිංහල.", ta: "அப்டேட்கள் WhatsApp அல்லது ஈமெயிலில வரும் — English, தமிழ் அல்லது සිංහල." },
     steps: {
       en: [["Brief", "Send a drawing, file, photo or voice note with sizes."], ["Design & quote", "We model it if needed, check it and confirm the price."],
@@ -238,9 +240,9 @@ export const STRINGS = {
   },
 
   quote: {
-    label: { en: "(05) — Start a project", ta: "(05) — வேலையைத் தொடங்குவம்" },
-    h2a: { en: "Send a file,", ta: "ஃபைலை அனுப்புங்கோ," },
-    h2b: { en: "get it made.", ta: "நாங்கள் செய்து தாறம்." },
+    label: { en: "(05) — Start a project", ta: "(05) — வேலையைத் தொடங்குங்கள்" },
+    h2a: { en: "Send a file,", ta: "ஃபைலை அனுப்புங்கள்," },
+    h2b: { en: "get it made.", ta: "நாங்கள் உருவாக்கித் தருகிறோம்." },
     intro: {
       en: "Choose a service and upload your file. 3D prints are checked against our 300 × 300 × 400 mm build volume. Every job goes to our team for a quote within 24 hours.",
       ta: "ஒரு சேவையைத் தெரிவு செய்து உங்கட ஃபைலை அப்லோட் செய்யுங்கோ. 3D பிரின்ட் எங்கட 300 × 300 × 400 mm அளவுக்குள்ள வருதா எண்டு செக் செய்வம். ஒவ்வொரு வேலைக்கும் 24 மணித்தியாலத்துக்குள்ள எங்கட டீம் விலை சொல்லும்.",
@@ -261,7 +263,7 @@ export const STRINGS = {
     ready: { en: "Ready · our team will quote within 24 hours", ta: "ரெடி · 24 மணித்தியாலத்துக்குள்ள எங்கட டீம் விலை சொல்லும்" },
     estTeam: { en: "Quoted by our team within 24 h", ta: "24 மணித்தியாலத்துக்குள்ள டீம் விலை சொல்லும்" },
     estPrint: { en: "Price confirmed by our team", ta: "எங்கட டீம் விலையை உறுதிப்படுத்தும்" },
-    dropTitle: { en: "Drag & drop your file", ta: "உங்கட ஃபைலை இங்க இழுத்துப் போடுங்கோ" },
+    dropTitle: { en: "Drag & drop your file", ta: "உங்கள் ஃபைலை இங்கே இழுத்து விடுங்கள்" },
     filesPicked: { en: "{n} files selected", ta: "{n} ஃபைல்கள் தெரிவு செய்தாச்சு" },
     browse: { en: "or click to browse · {files}", ta: "அல்லது கிளிக் செய்து தெரிவு செய்யுங்கோ · {files}" },
     fileTooBig: { en: "A file is over 120 MB — please compress it", ta: "ஒரு ஃபைல் 120 MB க்கு மேல — கொம்பிரஸ் செய்யுங்கோ" },
@@ -303,16 +305,16 @@ export const STRINGS = {
 
   store: {
     label: { en: "(06) — Q Store", ta: "(06) — Q Store" },
-    h2a: { en: "Ready-made, ", ta: "செய்து வைச்சிருக்கு, " },
-    h2b: { en: "ready to order.", ta: "ஓடர் செய்யலாம்." },
+    h2a: { en: "Ready-made, ", ta: "செய்து வைத்திருக்கிறோம், " },
+    h2b: { en: "ready to order.", ta: "உடனே ஓடர் செய்யலாம்." },
     all: { en: "See all products", ta: "எல்லாப் பொருட்களையும் பாருங்கோ" },
     filterBy: { en: "Filter by category", ta: "வகைப்படி பாருங்கோ" },
   },
 
   tracking: {
-    label: { en: "(07) — Track every order", ta: "(07) — ஒவ்வொரு ஓடரையும் ட்ராக் செய்யலாம்" },
-    h2a: { en: "From file to ", ta: "ஃபைலில இருந்து " },
-    h2b: { en: "your door.", ta: "உங்கட வாசல் வரை." },
+    label: { en: "(07) — Track every order", ta: "(07) — ஒவ்வொரு ஓடரையும் ட்ராக் செய்யுங்கள்" },
+    h2a: { en: "From file to ", ta: "ஃபைலிலிருந்து " },
+    h2b: { en: "your door.", ta: "உங்கள் வாசல் வரை." },
     steps: {
       en: [["Received", "File checked"], ["Reviewed", "Price confirmed"], ["In production", "Weld · cut · print"], ["Finishing", "Sand · paint · plate"], ["Ready / Shipped", "Pickup or courier"], ["Delivered", "Rate your job"]],
       ta: [["கிடைச்சுது", "ஃபைல் செக் செய்தாச்சு"], ["பார்த்தாச்சு", "விலை உறுதி"], ["செய்துகொண்டிருக்கு", "வெல்ட் · கட் · பிரின்ட்"], ["ஃபினிஷிங்", "சாண்ட் · பெயின்ட் · பிளேட்"], ["ரெடி / அனுப்பியாச்சு", "நேரில எடுக்கலாம் அல்லது கூரியர்"], ["கையில கிடைச்சுது", "வேலையை ரேட் செய்யுங்கோ"]],
@@ -321,8 +323,8 @@ export const STRINGS = {
 
   discounts: {
     label: { en: "(08) — Loyalty", ta: "(08) — லோயல்டி" },
-    h2a: { en: "The more you make, ", ta: "கூட செய்யச் செய்ய, " },
-    h2b: { en: "the less you pay.", ta: "குறைய கட்டலாம்." },
+    h2a: { en: "The more you make, ", ta: "அதிகம் செய்யச் செய்ய, " },
+    h2b: { en: "the less you pay.", ta: "குறைவாகச் செலுத்துவீர்கள்." },
     tiers: {
       en: [["New customer", "Orders 1 – 10"], ["Regular customer", "Orders 11 – 20"], ["Permanent customer", "Order 21 and above"]],
       ta: [["புது கஸ்டமர்", "ஓடர் 1 – 10"], ["ரெகுலர் கஸ்டமர்", "ஓடர் 11 – 20"], ["நிரந்தர கஸ்டமர்", "21 ஆவது ஓடரில இருந்து"]],
@@ -332,8 +334,8 @@ export const STRINGS = {
 
   why: {
     label: { en: "(09) — Why Qurix", ta: "(09) — ஏன் Qurix" },
-    h2a: { en: "Made with care,", ta: "கவனமா செய்தது," },
-    h2b: { en: "signed with quality.", ta: "தரத்தோட கையெழுத்து." },
+    h2a: { en: "Made with care,", ta: "கவனத்துடன் செய்யப்பட்டது," },
+    h2b: { en: "signed with quality.", ta: "தரத்துடன் கையொப்பமிடப்பட்டது." },
     list: {
       en: [["One workshop, every process", "Weld, machine, print and finish without switching suppliers."], ["Any starting point", "A sketch, a broken part or a voice note with sizes is enough."],
         ["Checked before it leaves", "We review files and inspect every job before delivery."], ["24/7 printing", "Round-the-clock printers keep deadlines on track."],
@@ -345,16 +347,16 @@ export const STRINGS = {
   },
 
   reviews: {
-    label: { en: "(10) — Testimonials", ta: "(10) — கஸ்டமர்கள் சொல்லுறது" },
-    h2a: { en: "Trusted by ", ta: "நூற்றுக்கணக்கான ஆக்கள் " },
-    h2b: { en: "hundreds.", ta: "நம்புகினம்." },
+    label: { en: "(10) — Testimonials", ta: "(10) — கஸ்டமர்களின் கருத்துகள்" },
+    h2a: { en: "Trusted by ", ta: "நூற்றுக்கணக்கானோர் " },
+    h2b: { en: "hundreds.", ta: "நம்புகின்றனர்." },
     count: { en: "187 Google reviews", ta: "187 Google ரிவியூக்கள்" },
   },
 
   faq: {
-    label: { en: "(11) — FAQ", ta: "(11) — கேள்விகள்" },
-    h2a: { en: "Good to know ", ta: "தொடங்க முதல் " },
-    h2b: { en: "before you start.", ta: "தெரிஞ்சு கொள்ளுங்கோ." },
+    label: { en: "(11) — FAQ", ta: "(11) — அடிக்கடி கேட்கப்படும் கேள்விகள்" },
+    h2a: { en: "Good to know ", ta: "தொடங்கும் முன் " },
+    h2b: { en: "before you start.", ta: "அறிந்துகொள்ளுங்கள்." },
     // Every answer repeats something already said elsewhere on this site. Keep them in step.
     list: {
       en: [
@@ -383,15 +385,15 @@ export const STRINGS = {
   },
 
   cta: {
-    h2a: { en: "Have a part to make?", ta: "செய்ய வேண்டிய பார்ட் இருக்கா?" },
-    h2b: { en: "Let's build it.", ta: "வாங்கோ செய்வம்." },
+    h2a: { en: "Have a part to make?", ta: "செய்ய வேண்டிய பார்ட் ஏதேனும் இருக்கிறதா?" },
+    h2b: { en: "Let's build it.", ta: "வாருங்கள், உருவாக்குவோம்." },
     whatsapp: { en: "Chat on WhatsApp", ta: "WhatsApp இல கதைப்பம்" },
   },
 
   shop: {
     tag: { en: "Qurix Shop", ta: "Qurix ஷொப்" },
     h1a: { en: "Engineered Products", ta: "எஞ்சினியரிங் பொருட்கள்" },
-    h1b: { en: "& Maker Essentials", ta: "& மேக்கர் சாமான்கள்" },
+    h1b: { en: "& Maker Essentials", ta: "& மேக்கர் பொருட்கள்" },
     sub: { en: "Ready-made products, spare parts, kits and materials for your projects.", ta: "செய்து வைச்ச பொருட்கள், ஸ்பெயார் பார்ட்கள், கிட்கள், மெட்டீரியல்கள் — உங்கட புரொஜெக்ட்களுக்கு." },
     perks: { en: ["In-stock Items", "Islandwide Delivery", "Pay on Pickup"], ta: ["ஸ்டொக்கில இருக்கு", "நாடு முழுக்க டெலிவரி", "எடுக்கும்போது காசு"] },
     heading: { en: "Shop", ta: "ஷொப்" },
@@ -417,7 +419,7 @@ export const STRINGS = {
     customP: { en: "Send a drawing, photo or 3D file and we'll quote it.", ta: "டிராயிங், போட்டோ அல்லது 3D ஃபைல் அனுப்புங்கோ, விலை சொல்லுவம்." },
     upload: { en: "Upload a file", ta: "ஃபைல் அப்லோட் செய்ய" },
     filterPanel: { en: "Filter products", ta: "பொருட்களை ஃபில்டர் செய்ய" },
-    filterTitle: { en: "Filter Products", ta: "ஃபில்டர்" },
+    filterTitle: { en: "Filter Products", ta: "பொருட்களை ஃபில்டர் செய்யுங்கள்" },
     clearAll: { en: "Clear all", ta: "எல்லாம் நீக்க" },
     search: { en: "Search products...", ta: "தேடுங்கோ..." },
     priceRange: { en: "Price Range", ta: "விலை வரம்பு" },
@@ -452,7 +454,7 @@ export const STRINGS = {
   },
 
   cart: {
-    title: { en: "Your cart", ta: "உங்கட கார்ட்" },
+    title: { en: "Your cart", ta: "உங்கள் கார்ட்" },
     empty: { en: "Your cart is empty.", ta: "உங்கட கார்ட் காலியா இருக்கு." },
     loading: { en: "Loading your cart…", ta: "உங்கட கார்ட் லோட் ஆகுது…" },
     errorH: { en: "We couldn't load your cart.", ta: "உங்கட கார்ட்டை லோட் செய்ய ஏலாமப் போச்சு." },
@@ -490,7 +492,7 @@ export const STRINGS = {
     confirm: { en: "Confirm password", ta: "திருப்ப அடியுங்கோ" },
     show: { en: "Show {what}", ta: "{what} காட்ட" },
     agreeA: { en: "I agree to the ", ta: "" },
-    terms: { en: "Terms of Service", ta: "சேவை விதிமுறைகள்" },
+    terms: { en: "Terms and Conditions", ta: "விதிமுறைகளும் நிபந்தனைகளும்" },
     agreeB: { en: " and ", ta: ", " },
     privacy: { en: "Privacy Policy", ta: "பிரைவசி பொலிசி" },
     agreeC: { en: "", ta: " இரண்டுக்கும் சம்மதிக்கிறன்" },
@@ -509,7 +511,6 @@ export const STRINGS = {
     codeB: { en: "email", ta: "ஈமெயிலைப் பாருங்கோ" },
     codeSent: { en: "We sent a 6-digit code to {to}. It works for {minutes} minutes.", ta: "{to} க்கு 6 இலக்க கோட் ஒண்டு அனுப்பியிருக்கிறம். அது {minutes} நிமிஷத்துக்கு மட்டும் வேலை செய்யும்." },
     code: { en: "6-digit code", ta: "6 இலக்க கோட்" },
-    remember: { en: "Remember this browser for 30 days", ta: "இந்த பிரவுசரை 30 நாளுக்கு நினைவில வைக்க" },
     verify: { en: "Verify", ta: "உறுதிப்படுத்த" },
     resent: { en: "We sent a new code.", ta: "புது கோட் ஒண்டு அனுப்பியிருக்கிறம்." },
     resendIn: { en: "New code in {s} s", ta: "{s} செக்கனில புது கோட் கேட்கலாம்" },
@@ -531,9 +532,9 @@ export const STRINGS = {
     errorH: { en: "We couldn't load your account.", ta: "உங்கட அக்கவுண்டை லோட் செய்ய ஏலாமப் போச்சு." },
     loading: { en: "Loading your account…", ta: "உங்கட அக்கவுண்ட் லோட் ஆகுது…" },
     tag: { en: "Customer workspace", ta: "கஸ்டமர் வேர்க்ஸ்பேஸ்" },
-    h1a: { en: "Your workshop. ", ta: "உங்கட வேர்க்ஷொப். " },
-    h1b: { en: "Your projects.", ta: "உங்கட புரொஜெக்ட்கள்." },
-    lead: { en: "Track orders, manage designs and bring your next idea to life.", ta: "ஓடர்களை ட்ராக் செய்யுங்கோ, டிசைன்களைப் பாருங்கோ, அடுத்த ஐடியாவையும் செய்வம்." },
+    h1a: { en: "Your workshop. ", ta: "உங்கள் வேர்க்ஷொப். " },
+    h1b: { en: "Your projects.", ta: "உங்கள் புரொஜெக்ட்கள்." },
+    lead: { en: "Track orders, manage designs and bring your next idea to life.", ta: "ஓடர்களை ட்ராக் செய்யுங்கள், டிசைன்களைப் பாருங்கள், உங்கள் அடுத்த ஐடியாவை உருவாக்குங்கள்." },
     welcome: { en: "Welcome back, ", ta: "திருப்ப வாங்கோ, " },
     memberSince: { en: "Member since {year}", ta: "{year} இல இருந்து மெம்பர்" },
     active: { en: "Active projects", ta: "நடந்துகொண்டிருக்கிற வேலைகள்" },
@@ -549,8 +550,8 @@ export const STRINGS = {
     openQuotes: { en: "Open quotes", ta: "திறந்திருக்கிற கொட்டேஷன்கள்" },
     completed: { en: "Completed orders", ta: "முடிஞ்ச ஓடர்கள்" },
     details: { en: "Account details", ta: "அக்கவுண்ட் விபரங்கள்" },
-    ctaH: { en: "Have something in mind?", ta: "மனசில ஏதும் ஐடியா இருக்கா?" },
-    ctaP: { en: "From a first sketch to a finished part, let's make it happen.", ta: "முதல் ஸ்கெட்சில இருந்து முடிஞ்ச பார்ட் வரை — வாங்கோ செய்வம்." },
+    ctaH: { en: "Have something in mind?", ta: "மனதில் ஏதேனும் ஐடியா இருக்கிறதா?" },
+    ctaP: { en: "From a first sketch to a finished part, let's make it happen.", ta: "முதல் ஸ்கெட்சிலிருந்து முடிந்த பார்ட் வரை, வாருங்கள் உருவாக்குவோம்." },
     sentOn: { en: "Sent on ", ta: "அனுப்பிய திகதி " },
     sentOnDate: { en: "Sent on {date}", ta: "அனுப்பிய திகதி {date}" },
     nothingYet: { en: "Nothing here yet.", ta: "இங்க இன்னும் ஒண்டுமில்லை." },
@@ -591,8 +592,9 @@ export const STRINGS = {
     portfolio: { en: "Portfolio", ta: "போர்ட்ஃபோலியோ" },
     checkout: { en: "Checkout", ta: "செக்அவுட்" },
     track: { en: "Track your order", ta: "உங்கட ஓடரை ட்ராக் செய்ய" },
-    terms: { en: "Terms of Service", ta: "சேவை விதிமுறைகள்" },
-    privacy: { en: "Privacy Policy", ta: "பிரைவசி பொலிசி" },
+    terms: { en: "Terms and Conditions", ta: "விதிமுறைகளும் நிபந்தனைகளும்" },
+    privacy: { en: "Privacy Policy", ta: "தனியுரிமைக் கொள்கை" },
+    refund: { en: "Refund Policy", ta: "பணத்தைத் திருப்பித் தரும் கொள்கை" },
     notFound: { en: "Page not found", ta: "பக்கம் இல்லை" },
     notFoundNote: { en: "That page doesn't exist.", ta: "அந்தப் பக்கம் இல்லை." },
   },

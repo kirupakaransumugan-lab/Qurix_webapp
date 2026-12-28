@@ -11,9 +11,8 @@ from .validation import UserError
 log = logging.getLogger("uvicorn.error")
 NEEDED = ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM")
 WHY = {
-    "login": "to finish logging in",
+    "login": "to confirm your email and log in",
     "register": "to finish creating your account",
-    "google": "to finish logging in with Google",
     "reset": "to choose a new password",
 }
 

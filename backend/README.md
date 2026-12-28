@@ -32,9 +32,9 @@ Putting it online: see [deploy/README.md](../deploy/README.md).
 | `POST /api/quotes` | Saves a quote request and its files |
 | `POST /api/quotes/analyze?type=stl` | Measures a 3D model |
 | `POST /api/auth/register` | Emails a 6-digit code. The normal user is made, and logged in, once the code is typed in |
-| `POST /api/auth/login` | Checks the password, then emails a code. Customers on a browser they chose to remember are logged in at once; admins always get a code |
+| `POST /api/auth/login` | Checks the password and logs in at once. Only an old account whose email was never proven gets a code, once |
 | `POST /api/auth/code`, `/code/resend` | Types in the emailed code (5 tries, 10 minutes, once), or asks for a new one (once a minute, 5 an hour per email) |
-| `POST /api/auth/google`, `GET /api/auth/config` | "Continue with Google": customers are logged in at once, admins get a code too. An account with the same email is linked |
+| `POST /api/auth/google`, `GET /api/auth/config` | "Continue with Google": logs in at once (Google has proven the email). An account with the same email is linked |
 | `POST /api/auth/logout` | Logs out |
 | `GET /api/auth/me` | Who is logged in |
 | `GET /api/account` | The customer's own orders and quote requests, for the dashboard |

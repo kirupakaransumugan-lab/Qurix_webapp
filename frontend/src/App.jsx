@@ -50,6 +50,7 @@ export default function App() {
         <Route path="/admin/*" element={<Suspense fallback={<main className="container page"><p className="muted" role="status">Loading…</p></main>}><Admin /></Suspense>} />
         <Route path="/terms" element={<Suspense fallback={null}><Legal doc="terms" /></Suspense>} />
         <Route path="/privacy" element={<Suspense fallback={null}><Legal doc="privacy" /></Suspense>} />
+        <Route path="/refund-policy" element={<Suspense fallback={null}><Legal doc="refund" /></Suspense>} />
         <Route path="*" element={<Placeholder title={t("pages.notFound")} note={t("pages.notFoundNote")} />} />
       </Routes>
       {!inAdmin && <Footer />}

@@ -3,7 +3,8 @@ import { LEGAL } from "../i18n/legal.js";
 import { ADDRESS, BUSINESS, EMAIL, PHONE } from "../lib/contact.js";
 import { useLang } from "../lib/lang.jsx";
 
-// The Privacy Policy or the Terms of Service, in the chosen language. The text is in i18n/legal.js.
+// The Privacy Policy, the Terms and Conditions or the Refund Policy, in the chosen language. The text is in i18n/legal.js.
+const DOCS = { privacy: "/privacy", terms: "/terms", refund: "/refund-policy" };
 export default function Legal({ doc }) {
   const { lang, t } = useLang();
   const page = LEGAL[doc][lang] ?? LEGAL[doc].en;
@@ -24,7 +25,7 @@ export default function Legal({ doc }) {
         </section>
       ))}
       <p className="legal__other">
-        <Link to={doc === "privacy" ? "/terms" : "/privacy"}>{t(doc === "privacy" ? "pages.terms" : "pages.privacy")}</Link>
+        {Object.keys(DOCS).filter((other) => other !== doc).map((other) => <Link key={other} to={DOCS[other]}>{t("pages." + other)}</Link>)}
       </p>
     </main>
   );

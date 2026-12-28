@@ -76,13 +76,13 @@ function CodeStep({ sent, reset, onAnswer, onBack }) {
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
-    const { code, remember, password, confirm } = Object.fromEntries(new FormData(e.currentTarget));
+    const { code, password, confirm } = Object.fromEntries(new FormData(e.currentTarget));
     if (reset && password !== confirm) return setError(t("auth.mismatch"));
     setBusy(true);
     setError("");
     setNote("");
     try {
-      onAnswer(await (reset ? resetPassword(code.trim(), password) : enterCode(code.trim(), remember === "on")));
+      onAnswer(await (reset ? resetPassword(code.trim(), password) : enterCode(code.trim())));
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -113,12 +113,6 @@ function CodeStep({ sent, reset, onAnswer, onBack }) {
             <Field icon={LOCK} label={t("auth.newPassword")} name="password" type="password" autoComplete="new-password" minLength="8" maxLength="128" />
             <Field icon={LOCK} label={t("auth.confirm")} name="confirm" type="password" autoComplete="new-password" maxLength="128" />
           </>
-        )}
-        {sent.remember && (
-          <label className="auth__terms">
-            <input type="checkbox" name="remember" />
-            <span>{t("auth.remember")}</span>
-          </label>
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
         {note && <p className="auth__note" role="status">{note}</p>}
@@ -160,7 +154,7 @@ function AuthForm({ registering }) {
   const { pathname } = useLocation();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState(null);   // { to, minutes, remember } once a code has been emailed
+  const [sent, setSent] = useState(null);   // { to, minutes } once a code has been emailed
   const [forgetting, setForgetting] = useState(false);   // "Forgot password?": email, then code + new password
 
   // The server answers { user } (logged in) or { code: "sent" } (the code step comes next)
@@ -170,7 +164,8 @@ function AuthForm({ registering }) {
       return setSent(got);
     }
     setPopup(null);
-    if (!/^\/(account|admin)/.test(pathname)) navigate(got.user.role !== "user" ? "/admin" : "/account");   // a link to one order still opens that order
+    const home = got.user.role !== "user" ? "/admin" : "/account";   // admins and staff always land in the admin panel
+    if (!pathname.startsWith(home)) navigate(home);   // already inside it (a link to one order): stay on that page
   };
 
   const submit = async (e) => {
