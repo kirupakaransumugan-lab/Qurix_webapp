@@ -117,9 +117,9 @@ export const STRINGS = {
     label: { en: "(01) — The workshop", ta: "(01) — எங்கள் வேர்க்ஷொப்" },
     text: {
       en: "Qurix is an engineering workshop in Jaffna. We cut, weld, machine and print — turning a sketch, a broken part or a CAD file into something solid, finished and built to last.",
-      ta: "Qurix யாழ்ப்பாணத்தில இருக்கிற ஒரு எஞ்சினியரிங் வேர்க்ஷொப். வெட்டுறம், வெல்டிங் செய்யிறம், மெஷின் செய்யிறம், பிரின்ட் எடுக்கிறம் — ஒரு ஸ்கெட்ச், உடைஞ்ச பார்ட் அல்லது CAD ஃபைலை உறுதியான, வடிவான, நீண்ட காலம் நிக்கிற பொருளா மாத்தித் தாறம்.",
+      ta: "Qurix யாழ்ப்பாணத்தில் உள்ள ஒரு எஞ்சினியரிங் வேர்க்ஷொப். நாங்கள் வெட்டுகிறோம், வெல்டிங் செய்கிறோம், மெஷினிங் செய்கிறோம், பிரின்ட் செய்கிறோம் — ஒரு ஸ்கெட்ச், உடைந்த பார்ட் அல்லது CAD ஃபைலை உறுதியான, அழகான, நீண்ட காலம் நிலைக்கும் பொருளாக மாற்றித் தருகிறோம்.",
     },
-    explore: { en: "Explore capabilities", ta: "என்ன செய்யிறம் எண்டு பாருங்கோ" },
+    explore: { en: "Explore capabilities", ta: "எங்கள் சேவைகளைப் பாருங்கள்" },
   },
 
   caps: {
