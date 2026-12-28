@@ -48,6 +48,7 @@ export const LEGAL = {
             "qurix_challenge: remembers which emailed code your browser is waiting for. 10 minutes.",
             "Storage on your device for your cart, your saved items and your chosen language. This never leaves your device until you place an order.",
             "When you open the login window, Google's sign-in button is loaded from Google, and Google may use its own cookies. Google's privacy policy applies to that part.",
+            "The map at the bottom of our pages is loaded from Google Maps, so Google may also use its own cookies there.",
           ],
         },
         {
@@ -147,6 +148,7 @@ export const LEGAL = {
             "qurix_challenge: உங்கள் பிரவுசர் எந்த ஈமெயில் குறியீட்டுக்காகக் காத்திருக்கிறது என்பதை நினைவில் வைக்கும். 10 நிமிடங்கள்.",
             "உங்கள் கார்ட், சேமித்த பொருட்கள், நீங்கள் தெரிவு செய்த மொழி ஆகியவை உங்கள் சாதனத்திலேயே சேமிக்கப்படும். நீங்கள் ஓடர் செய்யும் வரை இவை உங்கள் சாதனத்தை விட்டு வெளியே போகாது.",
             "உள்நுழைவுச் சாளரத்தைத் திறக்கும்போது Google இன் உள்நுழைவுப் பொத்தான் Google இலிருந்து ஏற்றப்படும்; Google தனது சொந்தக் குக்கீகளைப் பயன்படுத்தலாம். அந்தப் பகுதிக்கு Google இன் தனியுரிமைக் கொள்கை பொருந்தும்.",
+            "எங்கள் பக்கங்களின் கீழே உள்ள வரைபடம் Google Maps இலிருந்து ஏற்றப்படுகிறது; அங்கும் Google தனது சொந்தக் குக்கீகளைப் பயன்படுத்தலாம்.",
           ],
         },
         {

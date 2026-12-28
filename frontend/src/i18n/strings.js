@@ -78,6 +78,10 @@ export const STRINGS = {
     langs: { en: "Chat in English, தமிழ் & සිංහල", ta: "English, தமிழ், සිංහල — மூன்றிலும் கதைக்கலாம்" },
     hours: { en: "8 AM – 8 PM, every day", ta: "ஒவ்வொரு நாளும் காலை 8 – இரவு 8" },
     whatsapp: { en: "WhatsApp us", ta: "WhatsApp செய்யுங்கோ" },
+    facebook: { en: "Facebook", ta: "Facebook" },
+    map: { en: "Find us on the map", ta: "வரைபடத்தில் எங்களைப் பாருங்கள்" },
+    mapOpen: { en: "Open in Google Maps", ta: "Google Maps இல் திறக்க" },
+    mapTitle: { en: "Map of the Qurix workshop in Thellippalai, Jaffna", ta: "தெல்லிப்பழையில் உள்ள Qurix வேர்க்ஷொப்பின் வரைபடம்" },
   },
 
   loader: {
@@ -106,6 +110,9 @@ export const STRINGS = {
     },
     dot: { en: ["touch", "weld"], ta: ["தொடு", "வெல்ட்"] },
     friends: { en: "187+ Friends", ta: "187+ நண்பர்கள்" },
+    facebook: { en: "Qurix on Facebook", ta: "Facebook இல் Qurix" },
+    place: { en: "Thellippalai, Jaffna", ta: "தெல்லிப்பழை, யாழ்ப்பாணம்" },
+    map: { en: "Find our workshop on Google Maps", ta: "Google Maps இல் எங்கள் வேர்க்ஷொப்பைப் பாருங்கள்" },
     canvas: { en: "The word QURIX made of glossy red and blue 3D tubes", ta: "சிவப்பு, நீல 3D குழாய்களால செய்த QURIX எண்ட சொல்" },
     marquee: {
       en: ["Welding", "CNC Machining", "3D Printing", "Fabrication", "CAD Design", "Machinery Making", "Metal Plating", "Electronics", "Web Development", "IT Services"],

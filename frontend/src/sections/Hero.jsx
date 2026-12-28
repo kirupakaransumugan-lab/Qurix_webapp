@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { useLang } from "../lib/lang.jsx";
 import { initQurix3D } from "../lib/qurix3d.js";
+import { FACEBOOK_URL, MAPS_URL } from "../lib/contact.js";
+import { FacebookIcon, PinIcon } from "../components/SocialIcons.jsx";
 
 // The words are in i18n/strings.js (hero). The marquee scrolls in about 4 s per word: change its speed in style.css with the list.
 
@@ -28,6 +30,10 @@ export default function Hero({ revealed, onReady, className = "" }) {
       <div className="hero__head reveal">
         <h1 className="hero__title">{t("hero.title")}</h1>
         <p className="hero__sub">{t("hero.sub")}</p>
+        <div className="hero__social">
+          <a href={FACEBOOK_URL} target="_blank" rel="noopener" className="hero__fb" aria-label={t("hero.facebook")} title={t("hero.facebook")}><FacebookIcon /></a>
+          <a href={MAPS_URL} target="_blank" rel="noopener" className="hero__place" aria-label={t("hero.map")} title={t("hero.map")}><PinIcon />{t("hero.place")}</a>
+        </div>
       </div>
 
       <div className="hero__modes" id="heroModes" aria-label={t("hero.modesLabel")}>

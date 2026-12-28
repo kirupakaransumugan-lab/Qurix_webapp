@@ -56,7 +56,7 @@ export default function Nav() {
     <>
       <header className={"nav" + (scrolled ? " is-scrolled" : "")} id="nav">
         <div className="nav__inner">
-          <Link to="/" className="brand" onClick={close}>qurix<sup>®</sup></Link>
+          <Link to="/" className="brand" onClick={close}><img className="brand__logo" src="/brand/logo-128.webp" alt="" width="128" height="128" />qurix<sup>®</sup></Link>
           <p className="nav__tag">{t("brand.makers")}<span>{t("brand.sign")}</span></p>
           <nav className="nav__quick" aria-label={t("nav.quickLinks")}>
             {LINKS.map(([to, key], i) => <Fragment key={to}>{i > 0 && <i aria-hidden="true">·</i>}<Link to={to} aria-current={to === pathname && (to !== "/" || !hash) ? "page" : undefined} onClick={close}>{t(key)}</Link></Fragment>)}
