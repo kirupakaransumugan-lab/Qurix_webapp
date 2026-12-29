@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS quotes (
   quality       VARCHAR(40)   NULL,
   finishing     BOOLEAN       NULL,
   notes         VARCHAR(2000) NULL,
+  budget        DECIMAL(12,2) NULL,                       -- LKR, the customer's own budget; empty = not given
   price         DECIMAL(12,2) NULL,                       -- LKR, set by an admin
   status        ENUM('new','quoted','accepted','declined','in_production','ready','completed') NOT NULL DEFAULT 'new',
   created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,

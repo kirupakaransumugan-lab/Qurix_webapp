@@ -93,6 +93,14 @@ def price(value) -> Decimal | None:
     return amount
 
 
+def budget(value) -> Decimal | None:
+    """The customer's budget in LKR, or None if they left it empty."""
+    try:
+        return price(value)
+    except UserError:
+        raise UserError("Please write your budget as a number in rupees, for example 25000, or leave it empty.") from None
+
+
 def day(value, label: str, *, required: bool = False) -> date | None:
     """A date as YYYY-MM-DD, or None if it's empty."""
     if value is None or value == "":
@@ -174,4 +182,5 @@ def read_quote(fields, file_count: int) -> dict:
         "colour": option("colour"),
         "quality": option("quality"),
         "finishing": fields.get("finishing") == "true" if printing else None,
+        "budget": budget(fields.get("budget")),
     }

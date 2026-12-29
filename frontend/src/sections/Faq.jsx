@@ -10,7 +10,7 @@ export default function Faq() {
         <header className="reveal">
           <span className="label">{t("faq.label")}</span>
           <h2>{t("faq.h2a")}<span className="t-grad">{t("faq.h2b")}</span></h2>
-          <Link to="/shop" className="btn btn--grad magnetic">{t("common.startProject")}</Link>
+          <Link to="/start-project" className="btn btn--grad magnetic">{t("common.startProject")}</Link>
         </header>
         <div className="faq__list reveal">
           {t("faq.list").map(([q, a], i) => <details key={i} name="faq"><summary>{q}</summary><p>{a}</p></details>)}

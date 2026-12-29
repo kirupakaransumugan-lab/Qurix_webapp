@@ -30,7 +30,7 @@ def load_projects(cur, where: str, args: list) -> list[dict]:
     for i in cur.fetchall():
         items[i["order_id"]].append({"name": i["name"], "qty": i["qty"], "price": float(i["unit_price"]), "imageUrl": i["image_url"]})
     cur.execute("SELECT j.id, j.code, j.status, j.customer_name AS customer, j.phone, j.user_id AS userId, j.service, j.quantity, j.material,"
-                f" j.colour, j.quality, j.finishing, j.notes, j.price, UNIX_TIMESTAMP(j.created_at) AS created FROM quotes j WHERE {where}", args)
+                f" j.colour, j.quality, j.finishing, j.notes, j.budget, j.price, UNIX_TIMESTAMP(j.created_at) AS created FROM quotes j WHERE {where}", args)
     quotes = cur.fetchall()
     cur.execute("SELECT f.id, f.quote_id, f.original_name, f.size_bytes FROM quote_files f JOIN quotes j ON j.id = f.quote_id"
                 f" WHERE {where} ORDER BY f.id", args)
@@ -38,7 +38,8 @@ def load_projects(cur, where: str, args: list) -> list[dict]:
     for f in cur.fetchall():
         files[f["quote_id"]].append({"id": f["id"], "name": f["original_name"], "size": f["size_bytes"]})
     projects = [{**o, "kind": "order", "subtotal": float(o["subtotal"]), "items": items[o["id"]]} for o in orders]
-    projects += [{**q, "kind": "quote", "price": None if q["price"] is None else float(q["price"]), "files": files[q["id"]]} for q in quotes]
+    projects += [{**q, "kind": "quote", "price": None if q["price"] is None else float(q["price"]),
+                  "budget": None if q["budget"] is None else float(q["budget"]), "files": files[q["id"]]} for q in quotes]
     for p in projects:
         del p["id"]   # people use the code
     return sorted(projects, key=lambda p: p["created"], reverse=True)

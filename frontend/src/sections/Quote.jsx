@@ -9,11 +9,12 @@ import { useLang } from "../lib/lang.jsx";
 import { isModel, useModelCheck } from "../lib/useModelCheck.js";
 
 // The keys and names here are what the server saves (backend/app/validation.py). Only their labels are translated.
-const SERVICES = ["3D Printing", "CNC", "Welding", "Design"];
-const COLOURS = [["Black", "#151515"], ["White", "#e9e9ee"], ["Grey", "#8a8d94"], ["Gold", "#c9862b"], ["Copper", "#b0603a"], ["Blue", "#3b2fff"]];
-const MAX_BYTES = 120 * 1024 * 1024;
+export const SERVICES = ["3D Printing", "CNC", "Welding", "Design"];
+export const COLOURS = [["Black", "#151515"], ["White", "#e9e9ee"], ["Grey", "#8a8d94"], ["Gold", "#c9862b"], ["Copper", "#b0603a"], ["Blue", "#3b2fff"]];
+export const MAX_BYTES = 120 * 1024 * 1024;
+export const FILE_ACCEPT = ".stl,.obj,.3mf,.step,.stp,.iges,.igs,.dxf,.dwg,.pdf,.jpg,.jpeg,.png";
 
-function Chips({ label, options, value, onChange, labelOf = (o) => o }) {
+export function Chips({ label, options, value, onChange, labelOf = (o) => o }) {
   return (
     <>
       <span className="field__l">{label}</span>
@@ -26,7 +27,7 @@ function Chips({ label, options, value, onChange, labelOf = (o) => o }) {
 
 const num = (n) => n.toLocaleString("en-LK", { maximumFractionDigits: n < 10 ? 2 : 1 });
 
-function ModelReport({ model }) {
+export function ModelReport({ model }) {
   const { t } = useLang();
   return (
     <div className="model">
@@ -126,7 +127,7 @@ export default function Quote() {
           <label className={"drop" + (files.length ? " has-file" : "") + (over ? " is-over" : "")}
             onDragEnter={drag(true)} onDragOver={drag(true)} onDragLeave={drag(false)}
             onDrop={(e) => { drag(false)(e); pick(e.dataTransfer.files); }}>
-            <input type="file" accept=".stl,.obj,.3mf,.step,.stp,.iges,.igs,.dxf,.dwg,.pdf,.jpg,.jpeg,.png" multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
+            <input type="file" accept={FILE_ACCEPT} multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
             <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
             <strong>{title}</strong>
             <span role="status">{sub}</span>

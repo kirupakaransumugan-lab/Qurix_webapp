@@ -8,6 +8,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined);
   const [popup, setPopup] = useState(null);   // null, "login" or "register"
+  const [prefill, setPrefill] = useState(null);   // { name, email } typed on a page before it asked them to register
 
   useEffect(() => {
     const ac = new AbortController();
@@ -34,7 +35,7 @@ export function AuthProvider({ children }) {
   const rename = async (name) => setUser((await send("PATCH", "/api/auth/me", { name })).user);
   const expired = () => setUser(null);        // the server says the login is over
   return (
-    <AuthContext.Provider value={{ user, register, login, google, enterCode, resendCode, forgot, resetPassword, logout, rename, expired, popup, setPopup }}>
+    <AuthContext.Provider value={{ user, register, login, google, enterCode, resendCode, forgot, resetPassword, logout, rename, expired, popup, setPopup, prefill, setPrefill }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "../lib/cart.jsx";
 import { useLang } from "../lib/lang.jsx";
 import { useSaved } from "../lib/saved.jsx";
@@ -16,7 +16,9 @@ export default function ProductCard({ product }) {
   const { saved, toggle } = useSaved();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(0);   // counts clicks, so each one restarts the "Added" message
-  const [viewing, setViewing] = useState(false);
+  const [viewing, setViewing] = useState(null);   // index of the slide opened full screen
+  const [slide, setSlide] = useState(0);
+  const strip = useRef(null);
   const media = galleryOf(product);
   const photos = media.filter((m) => m.type === "photo").length, videos = media.length - photos;
   const isSaved = saved.includes(id);
@@ -31,12 +33,23 @@ export default function ProductCard({ product }) {
   return (
     <article className="prod">
       <div className="prod__img">
-        {imageUrl && <img src={imageUrl} alt={name} loading="lazy" />}
         {media.length > 0 && (
-          <button type="button" className="prod__open" aria-label={t("gallery.open", { name })} onClick={() => setViewing(true)}>
-            {media.length > 1 && <span className="prod__count">{photos > 0 && <>📷 {photos}</>}{videos > 0 && <> ▶ {videos}</>}</span>}
-          </button>
+          // Swipe (or scroll) through the photos and videos; tapping one opens it full screen
+          <div className="prod__slides" ref={strip} onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+            {media.map((m, i) => (
+              <button key={m.url} type="button" className="prod__slide" aria-label={t("gallery.open", { name })} onClick={() => setViewing(i)}>
+                {m.type === "photo" ? <img src={m.url} alt={i ? "" : name} loading="lazy" draggable="false" />
+                  : <><video src={m.url} muted playsInline preload="metadata" /><span className="prod__play" aria-hidden="true">▶</span></>}
+              </button>
+            ))}
+          </div>
         )}
+        {media.length > 1 && <>
+          <button type="button" className="prod__arrow prod__arrow--prev" aria-label={t("gallery.prev")} hidden={slide === 0} onClick={() => strip.current.scrollBy({ left: -strip.current.clientWidth, behavior: "smooth" })}>‹</button>
+          <button type="button" className="prod__arrow prod__arrow--next" aria-label={t("gallery.next")} hidden={slide >= media.length - 1} onClick={() => strip.current.scrollBy({ left: strip.current.clientWidth, behavior: "smooth" })}>›</button>
+          <span className="prod__dots" aria-hidden="true">{media.map((m, i) => <i key={m.url} className={(i === slide ? "is-on" : "") + (m.type === "video" ? " is-video" : "")} />)}</span>
+          <span className="prod__count">{photos > 0 && <>📷 {photos}</>}{videos > 0 && <> ▶ {videos}</>}</span>
+        </>}
         {badge && <span className={"prod__badge" + (badge === "New" ? " prod__badge--new" : "")}>{t("product.badges")[badge] ?? badge}</span>}
         {listPrice && <span className="prod__off">−{percentOff}%{offer?.label && <small>{offer.label}</small>}</span>}
         <button type="button" className={"prod__heart" + (isSaved ? " is-on" : "")} aria-pressed={isSaved} aria-label={t("product.save", { name })} onClick={() => toggle(id)}>
@@ -65,7 +78,7 @@ export default function ProductCard({ product }) {
           )}
         </div>
       </div>
-      {viewing && <ProductGallery product={product} onClose={() => setViewing(false)} />}
+      {viewing !== null && <ProductGallery product={product} start={viewing} onClose={() => setViewing(null)} />}
     </article>
   );
 }

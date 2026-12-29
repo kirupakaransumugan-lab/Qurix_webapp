@@ -148,8 +148,11 @@ function Field({ icon, label, type = "text", ...input }) {
   );
 }
 
+// Pages where logging in must not take a customer away: what they filled in would be lost
+const STAY = ["/cart", "/start-project"];
+
 function AuthForm({ registering }) {
-  const { register, login, forgot, setPopup } = useAuth();
+  const { register, login, forgot, setPopup, prefill } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -166,7 +169,7 @@ function AuthForm({ registering }) {
     }
     setPopup(null);
     const staff = got.user.role !== "user";
-    if (!staff && pathname === "/cart") return;   // a customer logging in to check out stays with their cart
+    if (!staff && STAY.includes(pathname)) return;   // a customer logging in to finish a cart or a project stays with it
     const home = staff ? "/admin" : "/account";   // admins and staff always land in the admin panel
     if (!pathname.startsWith(home)) navigate(home);   // already inside it (a link to one order): stay on that page
   };
@@ -214,8 +217,8 @@ function AuthForm({ registering }) {
         <p className="auth__sub">{t(registering ? "auth.joinSub" : "auth.loginSub")}</p>
 
         <form onSubmit={submit}>
-          {registering && <Field icon={USER} label={t("auth.fullName")} name="name" autoComplete="name" minLength="2" maxLength="100" {...nameInput((p) => (p ? t("checks.name") : ""))} />}
-          <Field icon={MAIL} label={t("auth.email")} name="email" type="email" autoComplete="email" maxLength="254" />
+          {registering && <Field icon={USER} label={t("auth.fullName")} name="name" autoComplete="name" minLength="2" maxLength="100" defaultValue={prefill?.name} {...nameInput((p) => (p ? t("checks.name") : ""))} />}
+          <Field icon={MAIL} label={t("auth.email")} name="email" type="email" autoComplete="email" maxLength="254" defaultValue={prefill?.email} />
           <Field icon={LOCK} label={t("auth.password")} name="password" type="password" autoComplete={registering ? "new-password" : "current-password"} minLength={registering ? 8 : undefined} maxLength="128" />
           {!registering && <button type="button" className="auth__forgot" onClick={() => { setError(""); setForgetting(true); }}>{t("auth.forgot")}</button>}
           {registering && (

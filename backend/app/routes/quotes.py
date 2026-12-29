@@ -58,10 +58,10 @@ def save_quote(q: dict, files: list[UploadFile], user_id: int | None, price=None
             if service and not service["active"] and not by_admin:
                 raise UserError(f"We're not taking new {q['service']} jobs right now. Please ask us on WhatsApp.", 409)
             cur.execute(
-                "INSERT INTO quotes (code, user_id, customer_name, phone, service, quantity, material, colour, quality, finishing, notes, price, status)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                "INSERT INTO quotes (code, user_id, customer_name, phone, service, quantity, material, colour, quality, finishing, notes, budget, price, status)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 [code, user_id, q["name"], q["phone"], q["service"], q["quantity"], q["material"], q["colour"], q["quality"], q["finishing"], q["notes"],
-                 price, "quoted" if price else "new"])
+                 q.get("budget"), price, "quoted" if price else "new"])
             quote_id = cur.lastrowid
             for f, path in zip(files, saved):
                 cur.execute("INSERT INTO quote_files (quote_id, original_name, stored_name, size_bytes) VALUES (%s, %s, %s, %s)",

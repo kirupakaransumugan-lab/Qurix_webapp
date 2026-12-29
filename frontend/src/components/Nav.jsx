@@ -13,7 +13,7 @@ const LINKS = [
 // The full-screen menu has those plus the home page sections
 const MENU = [
   ...LINKS, ["/#capabilities", "nav.capabilities"], ["/#process", "nav.process"],
-  ["/#reviews", "nav.reviews"], ["/shop", "common.startProject"],
+  ["/#reviews", "nav.reviews"], ["/start-project", "common.startProject"],
 ];
 const SOCIAL = [
   ["YouTube", "https://www.youtube.com/channel/UCK0ZsDDDoSFVT_Kr2jJJ9-g"],
@@ -61,7 +61,7 @@ export default function Nav() {
           <nav className="nav__quick" aria-label={t("nav.quickLinks")}>
             {LINKS.map(([to, key], i) => <Fragment key={to}>{i > 0 && <i aria-hidden="true">·</i>}<Link to={to} aria-current={to === pathname && (to !== "/" || !hash) ? "page" : undefined} onClick={close}>{t(key)}</Link></Fragment>)}
           </nav>
-          <Link to="/shop" className="nav__hi" onClick={close}>{t("common.startProject")} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg></Link>
+          <Link to="/start-project" className="nav__hi" onClick={close}>{t("common.startProject")} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg></Link>
           <button type="button" className="nav__lang" lang={other} title={t("nav.switchTo")} onClick={() => setLang(other)}>{LANGS.filter(([c]) => c === other).map(([, long, short]) => <Fragment key="l"><span className="nav__lang-long">{long}</span><span className="nav__lang-short" aria-hidden="true">{short}</span></Fragment>)}</button>
           <Link to="/cart" className="nav__cart" aria-label={t("nav.cart", { n: count })} onClick={close}>
             <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" /><circle cx="10" cy="20.5" r="1.3" /><circle cx="17" cy="20.5" r="1.3" /></svg>

@@ -92,6 +92,18 @@ def quote(**changes):
     return {"service": "CNC", "name": "Test Person", "phone": "0760000000", "quantity": "3", "notes": "A bracket"} | changes
 
 
+@pytest.mark.parametrize("given, saved", [(None, None), ("", None), ("25000", 25000), ("1500.50", 1500.5)])
+def test_a_budget_is_optional(given, saved):
+    q = quote() if given is None else quote(budget=given)
+    assert read_quote(q, 0)["budget"] == saved
+
+
+@pytest.mark.parametrize("bad", ["-5", "0", "lots", "1e9", "12.345", True])
+def test_bad_budgets_are_refused(bad):
+    with pytest.raises(UserError, match="budget"):
+        read_quote(quote(budget=bad), 0)
+
+
 def test_a_quote_needs_a_file_or_a_description():
     assert read_quote(quote(), 0)["quantity"] == 3
     assert read_quote(quote(notes=""), 1)["notes"] is None

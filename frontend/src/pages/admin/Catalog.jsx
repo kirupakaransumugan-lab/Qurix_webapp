@@ -64,20 +64,27 @@ const MB = 1024 * 1024;
 const MEDIA = { photo: { most: 2, types: PHOTO_TYPES, size: 5 * MB, wrong: "The photo must be a JPG, PNG or WebP picture.", big: "The photo can be 5 MB at most." },
                 video: { most: 2, types: VIDEO_TYPES, size: 50 * MB, wrong: "The video must be an MP4, MOV or WebM file.", big: "The video can be 50 MB at most." } };
 
-// Extra photos and videos. They upload as soon as they're picked, so the product must be saved first.
-function MoreMedia({ product, reload }) {
+// Extra photos and videos. On a saved product they upload as soon as they're picked;
+// on a new one they wait in `pending` and upload right after "Add product".
+function MoreMedia({ product, reload, pending, setPending }) {
   const { busy, error, run } = useAction();
   const [problem, setProblem] = useState("");
-  const media = product.media ?? [];
+  useEffect(() => () => pending?.forEach((m) => URL.revokeObjectURL(m.url)), []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const saved = (product?.media ?? []).map((m) => ({ ...m, saved: true }));
+  const media = product ? saved : pending;
   const upload = (kind, file) => {
     if (!file) return;
     const rule = MEDIA[kind];
     if (!rule.types.includes(file.type)) return setProblem(rule.wrong);
     if (file.size > rule.size) return setProblem(rule.big);
     setProblem("");
+    if (!product) return setPending((list) => [...list, { id: crypto.randomUUID(), type: kind, file, url: URL.createObjectURL(file) }]);
     run(async () => { await send("POST", `/api/admin/products/${product.id}/media/${kind}`, file); await reload(); });
   };
-  const remove = (m) => { if (confirm(`Remove this ${m.type}?`)) run(async () => { await send("DELETE", `/api/admin/products/${product.id}/media/${m.id}`, {}); await reload(); }); };
+  const remove = (m) => {
+    if (!m.saved) { URL.revokeObjectURL(m.url); return setPending((list) => list.filter((x) => x.id !== m.id)); }
+    if (confirm(`Remove this ${m.type}?`)) run(async () => { await send("DELETE", `/api/admin/products/${product.id}/media/${m.id}`, {}); await reload(); });
+  };
   return (
     <section className="adm-media" aria-label="More photos and videos">
       {["photo", "video"].map((kind) => {
@@ -103,6 +110,7 @@ function MoreMedia({ product, reload }) {
           </div>
         );
       })}
+      {!product && pending.length > 0 && <small className="adm-media__hint">These upload when you click “Add product”.</small>}
       <Problem>{problem || error}</Problem>
     </section>
   );
@@ -153,6 +161,7 @@ export function Product() {
   const [preview, setPreview] = useState(null);
   const [over, setOver] = useState(false);
   const [added, setAdded] = useState([]);
+  const [pending, setPending] = useState([]);   // extra photos and videos picked before a new product is saved
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const adding = id === "new", back = ["/admin/products", "Products"];
   const p = adding ? {} : products?.find((x) => x.id === id);
@@ -189,12 +198,12 @@ export function Product() {
     const ok = await run(async () => {
       const saved = adding ? (await post("/api/admin/products", body)).id : id;
       if (!adding) await send("PATCH", "/api/admin/products/" + id, body);
-      if (!photo) return;
       try {
-        await send("PUT", `/api/admin/products/${saved}/image`, photo);
+        if (photo) await send("PUT", `/api/admin/products/${saved}/image`, photo);
+        for (const m of adding ? pending : []) await send("POST", `/api/admin/products/${saved}/media/${m.type}`, m.file);
       } catch (err) {
-        if (adding) go("/admin/products/" + saved, { replace: true });   // so saving again doesn't add it twice
-        throw new Error("The product is saved, but not the photo. " + err.message);
+        if (adding) { setPending([]); go("/admin/products/" + saved, { replace: true }); }   // so saving again doesn't add it twice
+        throw new Error("The product is saved, but not every photo or video. Open it to add the missing ones. " + err.message);
       }
     });
     if (ok) go("/admin/products");
@@ -272,7 +281,7 @@ export function Product() {
             {image ? <><img src={image} alt="" /><span className="adm-drop__change"><Icon name="image" />Change photo</span></>
               : <span className="adm-drop__empty"><Icon name="image" /><b>Drop a photo here</b><small>or click to choose · JPG, PNG or WebP · 5 MB at most</small></span>}
           </label>
-          {adding ? <p className="adm-note">Save the product first, then you can add 2 more photos and 2 videos.</p> : <MoreMedia product={p} reload={load} />}
+          <MoreMedia product={adding ? null : p} reload={load} pending={pending} setPending={setPending} />
 
           <div className="adm-preview" aria-label="How it looks in the shop">
             <small className="adm-preview__head">Shop preview</small>

@@ -9,10 +9,11 @@ export const galleryOf = (p) => [
 ];
 
 // A full-screen viewer for a product's photos and videos. Esc or a click outside closes it; arrows move.
-export default function ProductGallery({ product, onClose }) {
+export default function ProductGallery({ product, onClose, start = 0 }) {
   const { t } = useLang();
   const items = galleryOf(product);
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(start);
+  const touch = useRef(null);
   const close = useRef(null);
   const move = (step) => setAt((i) => (i + step + items.length) % items.length);
 
@@ -36,7 +37,9 @@ export default function ProductGallery({ product, onClose }) {
   return createPortal(
     <div className="gal" role="dialog" aria-modal="true" aria-label={product.name} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <button ref={close} type="button" className="gal__x" aria-label={t("gallery.close")} onClick={onClose}>×</button>
-      <div className="gal__stage">
+      <div className="gal__stage"
+        onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
+        onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - (touch.current ?? 0); if (items.length > 1 && Math.abs(dx) > 45) move(dx < 0 ? 1 : -1); touch.current = null; }}>
         {item.type === "photo"
           ? <img src={item.url} alt={`${product.name} · ${label(item, at)}`} />
           : <video key={item.url} src={item.url} controls playsInline preload="metadata" aria-label={`${product.name} · ${label(item, at)}`} />}

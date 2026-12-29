@@ -133,7 +133,7 @@ export function Dashboard() {
         <aside>
           <h2>{t("account.quick")}</h2>
           <ul className="dash__links">
-            <li><Link to="/shop"><Icon>{PLUS}</Icon>{t("common.startProject")}<Arrow /></Link></li>
+            <li><Link to="/start-project"><Icon>{PLUS}</Icon>{t("common.startProject")}<Arrow /></Link></li>
             <li><Link to="/?service=3D%20Printing#quote"><Icon>{UPLOAD}</Icon>{t("account.uploadDesign")}<Arrow /></Link></li>
             <li><Link to="/?service=CNC#quote"><Icon>{CHAT}</Icon>{t("account.requestQuote")}<Arrow /></Link></li>
           </ul>
@@ -151,7 +151,7 @@ export function Dashboard() {
         <img src="/media/account-cta.webp" alt="" />
         <h2>{t("account.ctaH")}</h2>
         <p>{t("account.ctaP")}</p>
-        <Link to="/shop">{t("common.startProject")} <Arrow /></Link>
+        <Link to="/start-project">{t("common.startProject")} <Arrow /></Link>
       </section>
     </>
   );
@@ -205,7 +205,7 @@ export function Project() {
   const facts = order
     ? [[f.delivery, t(p.delivery === "courier" ? "common.courier" : "common.pickup")], [f.address, p.address], [f.note, p.note]]
     : [[f.price, p.price && money(p.price)], [f.service, t("quote.services")[p.service] ?? p.service], [f.quantity, p.quantity], [f.material, p.material], [f.colour, t("quote.colours")[p.colour] ?? p.colour],
-      [f.quality, t("quote.qualities")[p.quality] ?? p.quality], [f.finishing, p.finishing === null ? null : t(p.finishing ? "common.yes" : "common.no")], [f.description, p.notes]];
+      [f.quality, t("quote.qualities")[p.quality] ?? p.quality], [f.finishing, p.finishing === null ? null : t(p.finishing ? "common.yes" : "common.no")], [f.description, p.notes], [f.budget, p.budget && money(p.budget)]];
   return (
     <>
       <Top title={title} back="/account/orders" backLabel={t("account.history")}>

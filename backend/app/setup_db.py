@@ -15,6 +15,7 @@ UPGRADES = [
     ("quotes", "status", "completed", "ALTER TABLE quotes MODIFY status"
      " ENUM('new','quoted','accepted','declined','in_production','ready','completed') NOT NULL DEFAULT 'new'"),
     ("quotes", "price", "decimal", "ALTER TABLE quotes ADD COLUMN price DECIMAL(12,2) NULL AFTER notes"),
+    ("quotes", "budget", "decimal", "ALTER TABLE quotes ADD COLUMN budget DECIMAL(12,2) NULL AFTER notes"),
     ("products", "offer_price", "decimal", "ALTER TABLE products ADD COLUMN offer_price DECIMAL(10,2) NULL AFTER price"),
     ("products", "offer_ends", "date", "ALTER TABLE products ADD COLUMN offer_ends DATE NULL AFTER offer_price"),
     ("users", "role", "staff", "ALTER TABLE users MODIFY role ENUM('user','admin','staff') NOT NULL DEFAULT 'user'"),

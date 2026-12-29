@@ -99,7 +99,7 @@ export function Job() {
   const message = `Hello ${job.customer}, this is Qurix about ${job.code}. ` + ({ quoted: `Your price is ${worth(job)}. Shall we go ahead?`, ready: "It's ready!" }[job.status] ?? "");
   const facts = order
     ? [["Delivery", job.delivery === "courier" ? "Courier" : "Pick up in Jaffna"], ["Address", job.address], ["Note", job.note]]
-    : [["Service", serviceOf(job).label], ["Quantity", job.quantity], ["Material", job.material], ["Colour", job.colour], ["Quality", job.quality], ["Free sanding & shining", job.finishing == null ? null : job.finishing ? "Yes" : "No"], ["Description", job.notes]];
+    : [["Service", serviceOf(job).label], ["Quantity", job.quantity], ["Material", job.material], ["Colour", job.colour], ["Quality", job.quality], ["Free sanding & shining", job.finishing == null ? null : job.finishing ? "Yes" : "No"], ["Description", job.notes], ["Customer's budget", job.budget ? money(job.budget) : null]];
   return (
     <>
       <PageHead title={job.code} back={isOrder(job) ? ["/admin/orders", "Orders"] : ["/admin/quotes", "Quotes"]}><Pill job={job} /></PageHead>

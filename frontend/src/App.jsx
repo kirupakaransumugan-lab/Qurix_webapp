@@ -8,6 +8,7 @@ import Home from "./pages/Home.jsx";
 import Shop from "./pages/Shop.jsx";
 import Account, { Dashboard, Designs, Details, Orders, Project } from "./pages/Account.jsx";
 import Cart from "./pages/Cart.jsx";
+import StartProject from "./pages/StartProject.jsx";
 import Placeholder from "./pages/Placeholder.jsx";
 import { useLang } from "./lib/lang.jsx";
 
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/portfolio" element={<Placeholder title={t("pages.portfolio")} />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/cart" element={<Cart />} />
+        <Route path="/start-project" element={<StartProject />} />
         <Route path="/checkout" element={<Placeholder title={t("pages.checkout")} />} />
         <Route path="/track" element={<Placeholder title={t("pages.track")} />} />
         <Route path="/account" element={<Account />}>
